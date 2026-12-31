@@ -1,6 +1,6 @@
 {
     "name": "@calends/react",
-    "version": "0.4.1",
+    "version": "0.6.0",
     "description": "Headless React calendar primitives, styled with data attributes. Ships no CSS.",
     "keywords": [
         "react",
