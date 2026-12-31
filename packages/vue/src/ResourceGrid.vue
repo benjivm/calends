@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick } from 'vue';
-import { navigate } from '@calends/core';
+import { resourceGridKeyTarget } from '@calends/core';
+import { focusCell } from '@calends/dom';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 import { injectCalendarContext } from './useCalendar.js';
 
@@ -8,36 +9,6 @@ import { injectCalendarContext } from './useCalendar.js';
 withDefaults(defineProps<PrimitiveProps>(), { as: 'div' });
 
 const calendar = injectCalendarContext('ResourceGrid');
-
-function targetFor(
-    event: KeyboardEvent,
-    date: Temporal.PlainDate,
-    row: number,
-): { date: Temporal.PlainDate; row: number } | null {
-    const lastRow = calendar.resourceGrid.value.rows.length - 1;
-    const { start, end } = calendar.range.value;
-
-    switch (event.key) {
-        case 'ArrowLeft':
-            return { date: date.subtract({ days: 1 }), row };
-        case 'ArrowRight':
-            return { date: date.add({ days: 1 }), row };
-        case 'ArrowUp':
-            return { date, row: Math.max(row - 1, 0) };
-        case 'ArrowDown':
-            return { date, row: Math.min(row + 1, lastRow) };
-        case 'Home':
-            return { date: event.ctrlKey ? date : start, row: event.ctrlKey ? 0 : row };
-        case 'End':
-            return { date: event.ctrlKey ? date : end, row: event.ctrlKey ? lastRow : row };
-        case 'PageUp':
-            return { date: navigate(date, calendar.view.value, -1), row };
-        case 'PageDown':
-            return { date: navigate(date, calendar.view.value, 1), row };
-        default:
-            return null;
-    }
-}
 
 /** Keys only steer focus from a cell, so arrows inside an event link still work. */
 async function onKeydown(event: KeyboardEvent) {
@@ -48,7 +19,15 @@ async function onKeydown(event: KeyboardEvent) {
         return;
     }
 
-    const target = targetFor(event, calendar.focusedDate.value, calendar.focusedRow.value);
+    const target = resourceGridKeyTarget(
+        event,
+        { date: calendar.focusedDate.value, row: calendar.focusedRow.value },
+        {
+            range: calendar.range.value,
+            view: calendar.view.value,
+            rowCount: calendar.resourceGrid.value.rows.length,
+        },
+    );
 
     if (!target) {
         return;
@@ -58,10 +37,11 @@ async function onKeydown(event: KeyboardEvent) {
     calendar.focusedRow.value = target.row;
     calendar.focusDate(target.date);
 
-    await nextTick();
-    grid.querySelector<HTMLElement>(
+    await focusCell(
+        grid,
         `[data-row="${target.row}"][data-date="${target.date.toString()}"]`,
-    )?.focus();
+        nextTick,
+    );
 }
 </script>
 

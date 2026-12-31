@@ -8,3 +8,4 @@ export * from './timeline.js';
 export * from './interactions.js';
 export * from './gantt.js';
 export * from './labels.js';
+export * from './keyboard.js';

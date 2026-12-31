@@ -1,7 +1,8 @@
 # Calends
 
-Headless calendar for Vue: `@calends/core` (plain TS on native `Temporal`) and `@calends/vue`
-(unstyled primitives, peer dep `vue`). Two private workspace packages sit beside them:
+Headless calendar for Vue: `@calends/core` (plain TS on native `Temporal`), `@calends/dom` (the framework-free
+interaction layer: drag, resize, select, keyboard moves, focus, and the clock), and `@calends/vue` (unstyled
+primitives, peer dep `vue`). Two private workspace packages sit beside them:
 `recipes/` (styled, copy-in components built on the primitives) and `docs/` (the VitePress site, deployed
 to GitHub Pages at `benjivm.github.io/calends`).
 
@@ -13,9 +14,9 @@ styled recipes and real-world usage (reference only, not built). Both folders ar
 
 ```sh
 pnpm install
-pnpm test        # vitest projects: core (node) and vue (happy-dom); --project vue to run one
+pnpm test        # vitest projects: core (node), dom and vue (happy-dom); --project vue to run one
 pnpm typecheck   # tsc for core, vue-tsc for vue, docs, and recipes, all strict
-pnpm build       # the two packages: core first, then vue (vue resolves core from its dist)
+pnpm build       # the packages: core, then dom, then vue (each resolves the ones before from their dist)
 pnpm lint        # ESLint (type-aware, so build first) and knip
 pnpm check:packages  # publint and attw on each built package
 pnpm docs:dev    # VitePress, with @calends/* aliased to source so library edits hot-reload
@@ -24,8 +25,8 @@ pnpm format      # prettier --write (format:check to verify)
 pnpm changeset   # record a change for release
 ```
 
-Run `pnpm build` after changing core if you're type-checking, linting, or building vue, since vue reads core's
-`dist` types.
+Run `pnpm build` after changing core or dom if you're type-checking, linting, or building vue, since vue reads
+their `dist` types.
 
 ESLint enforces the architecture rules below where it can (core imports no framework or DOM, recipes import only
 `@calends/*`, `vue`, and `reka-ui`, no `<style>` blocks). Fix what it finds; disable a rule only in
@@ -57,6 +58,10 @@ about it, but in CI (`CI=true`) the install fails with `ERR_PNPM_IGNORED_BUILDS`
 
 - **Core never imports Vue**, the DOM, or anything app-specific. It's pure functions over Temporal values. Keep it
   that way so a second framework binding stays possible.
+- **`@calends/dom` imports no framework.** Anything a binding does with the DOM beyond rendering (pointer and key
+  handling, drop-target resolution, refocusing, measuring) goes there, so each binding is a thin adapter. Its
+  options are getters, its state is a store (`getState`/`subscribe`), and it waits on an injected `afterRender`
+  where Vue would `await nextTick()`. Pure date math over a key or a range goes in core instead.
 - **Native `Temporal` only.** No polyfill, no `Date` math inside core (accept `Date`/ISO strings only at the input
   boundary in `events.ts`). All-day events are `PlainDate`; timed events are `ZonedDateTime`. Time grids place by
   wall-clock minutes, so a DST day still draws 24 hours.
@@ -85,6 +90,7 @@ about it, but in CI (`CI=true`) the install fails with `ERR_PNPM_IGNORED_BUILDS`
   multi-week slicing, and layout edge cases. Vue tests sit next to the component or composable and mount real
   calendars from `src/test-harness.ts` (excluded from the build). happy-dom has no layout: drag tests say what's
   under the pointer with `pointerOver`, and time columns get a rect from `layOutMinutes`. Tests import core
-  from source, so they don't need a build first.
-- Releases: every user-facing change gets a changeset. Both packages are versioned together. CI keeps a "Version
+  and dom from source, so they don't need a build first. Interaction logic is tested in `packages/dom` against
+  hand-built cells with no framework, and each binding tests its wiring.
+- Releases: every user-facing change gets a changeset. The packages are versioned together. CI keeps a "Version
   Packages" PR open; merging it publishes (`.github/workflows/release.yml`). Don't run `pnpm release` locally.

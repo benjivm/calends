@@ -1,0 +1,43 @@
+{
+    "name": "@calends/dom",
+    "version": "0.4.1",
+    "description": "Framework-free DOM interactions for calends bindings: drag, resize, range select, keyboard moves, and focus.",
+    "keywords": [
+        "calendar",
+        "headless",
+        "temporal",
+        "drag-and-drop",
+        "accessibility"
+    ],
+    "license": "MIT",
+    "author": "Ben Miller",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/benjivm/calends.git",
+        "directory": "packages/dom"
+    },
+    "homepage": "https://github.com/benjivm/calends#readme",
+    "bugs": "https://github.com/benjivm/calends/issues",
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "scripts": {
+        "build": "vite build && tsc -p tsconfig.build.json",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "dependencies": {
+        "@calends/core": "workspace:^"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}

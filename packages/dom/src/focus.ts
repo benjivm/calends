@@ -8,3 +8,16 @@ export function focusTarget(element: Element | null | undefined): HTMLElement | 
         ? (element as HTMLElement)
         : element.querySelector<HTMLElement>(FOCUSABLE);
 }
+
+/**
+ * Focuses the cell matching `selector` once the binding has rendered, since moving focus can page
+ * the view and the cell may not exist yet.
+ */
+export async function focusCell(
+    root: ParentNode,
+    selector: string,
+    afterRender: () => Promise<void>,
+): Promise<void> {
+    await afterRender();
+    root.querySelector<HTMLElement>(selector)?.focus();
+}

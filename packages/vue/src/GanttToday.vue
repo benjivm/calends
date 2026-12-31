@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Primitive, type PrimitiveProps } from './Primitive.js';
-import { percent } from './percent.js';
+import { percent } from '@calends/dom';
 import { injectCalendarContext } from './useCalendar.js';
 
 /**

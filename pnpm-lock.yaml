@@ -256,11 +256,20 @@ importers:
 
   packages/core: {}
 
+  packages/dom:
+    dependencies:
+      '@calends/core':
+        specifier: workspace:^
+        version: link:../core
+
   packages/vue:
     dependencies:
       '@calends/core':
         specifier: workspace:^
         version: link:../core
+      '@calends/dom':
+        specifier: workspace:^
+        version: link:../dom
     devDependencies:
       '@vue/test-utils':
         specifier: ^2.5.1

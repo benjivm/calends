@@ -88,6 +88,23 @@ export default tseslint.config(
         },
     },
     {
+        files: ['packages/dom/src/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: [...frameworks, '@calends/vue', '@calends/react'],
+                            message:
+                                '@calends/dom is shared by the bindings, so it imports no framework.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
         files: ['recipes/**'],
         rules: {
             'no-restricted-imports': [

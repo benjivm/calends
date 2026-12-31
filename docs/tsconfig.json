@@ -5,6 +5,7 @@
         "jsxImportSource": "vue",
         "paths": {
             "@calends/core": ["../packages/core/src/index.ts"],
+            "@calends/dom": ["../packages/dom/src/index.ts"],
             "@calends/vue": ["../packages/vue/src/index.ts"],
             "@recipes/*": ["../recipes/*"]
         },

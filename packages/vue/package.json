@@ -37,7 +37,8 @@
         "typecheck": "vue-tsc -p tsconfig.json --noEmit"
     },
     "dependencies": {
-        "@calends/core": "workspace:^"
+        "@calends/core": "workspace:^",
+        "@calends/dom": "workspace:^"
     },
     "peerDependencies": {
         "vue": "^3.5.0"

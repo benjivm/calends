@@ -33,6 +33,7 @@ import {
     type ResourceId,
     type WeekDay,
 } from '@calends/core';
+import { createClock } from '@calends/dom';
 import {
     useInteractions,
     type EventDropDetail,
@@ -97,23 +98,13 @@ export function useCalendar<T extends CalendarEventInput>(options: UseCalendarOp
 
     // SSR never disposes component scopes, so a server-side interval would leak per render.
     if (typeof window !== 'undefined') {
-        const tick = () => {
-            if (toValue(options.now) === undefined) {
-                clock.value = Temporal.Now.zonedDateTimeISO(timeZone.value);
-            }
-        };
-        let ticker: ReturnType<typeof setInterval> | undefined;
-        // Ticks on the minute, so the now line and `data-past` change when the clock does.
-        const untilNextMinute = 60_000 - (Temporal.Now.instant().epochMilliseconds % 60_000);
-        const aligner = setTimeout(() => {
-            tick();
-            ticker = setInterval(tick, 60_000);
-        }, untilNextMinute);
-
-        onScopeDispose(() => {
-            clearTimeout(aligner);
-            clearInterval(ticker);
-        });
+        onScopeDispose(
+            createClock(() => {
+                if (toValue(options.now) === undefined) {
+                    clock.value = Temporal.Now.zonedDateTimeISO(timeZone.value);
+                }
+            }),
+        );
     }
 
     const today = computed(

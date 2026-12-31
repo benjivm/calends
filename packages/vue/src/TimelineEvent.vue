@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { ResourceId, TimelineItem } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
-import { percent } from './percent.js';
+import { percent } from '@calends/dom';
 import { injectCalendarContext } from './useCalendar.js';
 import { useEventState } from './useEventState.js';
 

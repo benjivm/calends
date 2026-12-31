@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { wallMinutes, type TimeGridDay } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
-import { percent } from './percent.js';
+import { percent } from '@calends/dom';
 import { injectCalendarContext } from './useCalendar.js';
 
 /**

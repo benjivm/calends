@@ -2,6 +2,12 @@ import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
 
+// Tests run against source, so they don't depend on a fresh `pnpm build`.
+const fromSource = {
+    '@calends/core': fileURLToPath(new URL('packages/core/src/index.ts', import.meta.url)),
+    '@calends/dom': fileURLToPath(new URL('packages/dom/src/index.ts', import.meta.url)),
+};
+
 export default defineConfig({
     test: {
         projects: [
@@ -13,15 +19,16 @@ export default defineConfig({
                 },
             },
             {
-                plugins: [vue()],
-                // Tests run against core's source, so they don't depend on a fresh `pnpm build`.
-                resolve: {
-                    alias: {
-                        '@calends/core': fileURLToPath(
-                            new URL('packages/core/src/index.ts', import.meta.url),
-                        ),
-                    },
+                resolve: { alias: fromSource },
+                test: {
+                    name: 'dom',
+                    include: ['packages/dom/src/**/*.test.ts'],
+                    environment: 'happy-dom',
                 },
+            },
+            {
+                plugins: [vue()],
+                resolve: { alias: fromSource },
                 test: {
                     name: 'vue',
                     include: ['packages/vue/src/**/*.test.ts'],

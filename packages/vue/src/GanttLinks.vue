@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import {
-    ganttLinkArrow,
-    roundedPath,
-    routeGanttLink,
-    type GanttLink,
-    type GanttPoint,
-} from '@calends/core';
+import { measureGanttLinks, type MeasuredGanttLink } from '@calends/dom';
 import { injectCalendarContext } from './useCalendar.js';
 
 /**
@@ -29,63 +23,12 @@ const calendar = injectCalendarContext('GanttLinks');
 
 const svg = ref<SVGSVGElement | null>(null);
 
-interface MeasuredLink {
-    link: GanttLink;
-    path: string;
-    arrow: string;
-    /** Where a right-aligned label ends. The last leg runs through open track, unlike legs that cross rows. */
-    labelPoint: GanttPoint;
-}
-
-const measured = shallowRef<MeasuredLink[]>([]);
-
-const find = (container: Element, attribute: string, id: string | number) =>
-    container.querySelector(`[${attribute}="${CSS.escape(String(id))}"]`);
+const measured = shallowRef<MeasuredGanttLink[]>([]);
 
 function measure() {
-    const container = svg.value?.parentElement;
-
-    if (!svg.value || !container) {
-        return;
+    if (svg.value) {
+        measured.value = measureGanttLinks(svg.value, calendar.gantt.value.links, props);
     }
-
-    const origin = svg.value.getBoundingClientRect();
-
-    measured.value = calendar.gantt.value.links.flatMap((link) => {
-        const fromBar = find(container, 'data-event-id', link.from.event.id);
-        const toBar = find(container, 'data-event-id', link.to.event.id);
-        const fromRow = find(container, 'data-row-event-id', link.from.event.id);
-
-        if (!fromBar || !toBar || !fromRow) {
-            return [];
-        }
-
-        const box = (element: Element) => {
-            const rect = element.getBoundingClientRect();
-
-            return {
-                left: rect.left - origin.left,
-                right: rect.right - origin.left,
-                top: rect.top - origin.top,
-                bottom: rect.bottom - origin.top,
-            };
-        };
-        const from = box(fromBar);
-        const to = box(toBar);
-        const row = box(fromRow);
-        const gutterY = to.top > from.top ? row.bottom : row.top;
-        const points = routeGanttLink(from, to, { gap: props.gap, gutterY });
-        const end = points[points.length - 1];
-
-        return [
-            {
-                link,
-                path: roundedPath(points, props.radius),
-                arrow: ganttLinkArrow(end, props.arrowSize),
-                labelPoint: { x: end.x - props.arrowSize - 3, y: end.y },
-            },
-        ];
-    });
 }
 
 let frame = 0;

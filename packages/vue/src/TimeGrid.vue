@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick } from 'vue';
-import { navigate } from '@calends/core';
-import { focusTarget } from './focus.js';
+import { timeGridKeyTarget } from '@calends/core';
+import { focusCell, focusTarget } from '@calends/dom';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 import { injectCalendarContext } from './useCalendar.js';
 
@@ -15,30 +15,10 @@ const calendar = injectCalendarContext('TimeGrid');
 
 const COLUMN = '[data-drop="time"]';
 
-function dayTarget(event: KeyboardEvent, from: Temporal.PlainDate): Temporal.PlainDate | null {
-    switch (event.key) {
-        case 'ArrowLeft':
-            return from.subtract({ days: 1 });
-        case 'ArrowRight':
-            return from.add({ days: 1 });
-        case 'Home':
-            return calendar.range.value.start;
-        case 'End':
-            return calendar.range.value.end;
-        case 'PageUp':
-            return navigate(from, calendar.view.value, -1);
-        case 'PageDown':
-            return navigate(from, calendar.view.value, 1);
-        default:
-            return null;
-    }
-}
-
 async function focusDay(grid: HTMLElement, date: Temporal.PlainDate) {
     calendar.focusDate(date);
 
-    await nextTick();
-    grid.querySelector<HTMLElement>(`${COLUMN}[data-date="${date.toString()}"]`)?.focus();
+    await focusCell(grid, `${COLUMN}[data-date="${date.toString()}"]`, nextTick);
 }
 
 /**
@@ -67,7 +47,10 @@ async function onKeydown(event: KeyboardEvent) {
             return;
         }
 
-        const date = dayTarget(event, calendar.focusedDate.value);
+        const date = timeGridKeyTarget(event, calendar.focusedDate.value, {
+            range: calendar.range.value,
+            view: calendar.view.value,
+        });
 
         if (date) {
             event.preventDefault();

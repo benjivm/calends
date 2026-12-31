@@ -1,37 +1,13 @@
 <script setup lang="ts">
 import { nextTick } from 'vue';
-import { startOfWeek } from '@calends/core';
+import { monthGridKeyTarget } from '@calends/core';
+import { focusCell } from '@calends/dom';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 import { injectCalendarContext } from './useCalendar.js';
 
 withDefaults(defineProps<PrimitiveProps>(), { as: 'div' });
 
 const calendar = injectCalendarContext('MonthGrid');
-
-function targetFor(event: KeyboardEvent, from: Temporal.PlainDate): Temporal.PlainDate | null {
-    const weekStartsOn = calendar.weekStartsOn.value;
-
-    switch (event.key) {
-        case 'ArrowLeft':
-            return from.subtract({ days: 1 });
-        case 'ArrowRight':
-            return from.add({ days: 1 });
-        case 'ArrowUp':
-            return from.subtract({ weeks: 1 });
-        case 'ArrowDown':
-            return from.add({ weeks: 1 });
-        case 'Home':
-            return startOfWeek(from, weekStartsOn);
-        case 'End':
-            return startOfWeek(from, weekStartsOn).add({ days: 6 });
-        case 'PageUp':
-            return from.subtract(event.shiftKey ? { years: 1 } : { months: 1 });
-        case 'PageDown':
-            return from.add(event.shiftKey ? { years: 1 } : { months: 1 });
-        default:
-            return null;
-    }
-}
 
 /** Keys only steer focus from a day cell, so arrows inside an event link or an input still work. */
 async function onKeydown(event: KeyboardEvent) {
@@ -42,7 +18,11 @@ async function onKeydown(event: KeyboardEvent) {
         return;
     }
 
-    const target = targetFor(event, calendar.focusedDate.value);
+    const target = monthGridKeyTarget(
+        event,
+        calendar.focusedDate.value,
+        calendar.weekStartsOn.value,
+    );
 
     if (!target) {
         return;
@@ -51,8 +31,7 @@ async function onKeydown(event: KeyboardEvent) {
     event.preventDefault();
     calendar.focusDate(target);
 
-    await nextTick();
-    grid.querySelector<HTMLElement>(`[data-date="${target.toString()}"]`)?.focus();
+    await focusCell(grid, `[data-date="${target.toString()}"]`, nextTick);
 }
 </script>
 

@@ -63,6 +63,7 @@ export default defineConfig({
             // Source, not dist: the docs track the library without a build step, and HMR reaches it.
             alias: {
                 '@calends/core': fromRoot('packages/core/src/index.ts'),
+                '@calends/dom': fromRoot('packages/dom/src/index.ts'),
                 '@calends/vue': fromRoot('packages/vue/src/index.ts'),
                 '@recipes': fromRoot('recipes'),
             },
