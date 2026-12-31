@@ -1,5 +1,32 @@
 # @calends/vue
 
+## 0.6.0
+
+### Minor Changes
+
+- 26ae0b3: Accessible names and keyboard-move announcements can be translated. `CalendarRoot` (and `useCalendar`) take
+  `labels`, a partial `CalendarLabels` merged over `defaultLabels` from `@calends/core`, for the day cells, "+N more",
+  resource cells, the unassigned timeline row, and the live region.
+- 86d0f62: `CalendarRoot` takes `v-model:view`, and its slot and `useCalendar` gain `view`, `setView(view)`, and
+  `goToDay(date)`, which opens a date in the day view. Without a bound view the root keeps its own, starting on `month`.
+  `useCalendar`'s `view` option is now a writable `Ref` rather than a getter. Switching to a shorter view moves the
+  roving focus back on screen.
+
+### Patch Changes
+
+- 1c02724: A calendar unmounted right after a drag no longer swallows the next click on the page.
+- 921a96f: Add `@calends/dom`, the framework-free interaction layer (drag, resize, range select, keyboard moves, grid focus,
+  the minute clock, and Gantt link measuring) that `@calends/vue` now runs on. Core gains the grids' key maps:
+  `monthGridKeyTarget`, `timeGridKeyTarget`, and `resourceGridKeyTarget`. No change for Vue apps; `@calends/vue` still
+  exports `DropTarget`, `EventDropDetail`, `RangeSelectDetail`, `KeyboardAxes`, and `DragState`.
+- 3680747: Type the primitives' layout props (`day`, `week`, `row`, `segment`, …) with `CalendarEventInput` instead of `any`.
+- Updated dependencies [1c02724]
+- Updated dependencies [921a96f]
+- Updated dependencies [450ba42]
+- Updated dependencies [26ae0b3]
+    - @calends/dom@0.6.0
+    - @calends/core@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

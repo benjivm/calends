@@ -1,5 +1,17 @@
 # @calends/core
 
+## 0.6.0
+
+### Minor Changes
+
+- 921a96f: Add `@calends/dom`, the framework-free interaction layer (drag, resize, range select, keyboard moves, grid focus,
+  the minute clock, and Gantt link measuring) that `@calends/vue` now runs on. Core gains the grids' key maps:
+  `monthGridKeyTarget`, `timeGridKeyTarget`, and `resourceGridKeyTarget`. No change for Vue apps; `@calends/vue` still
+  exports `DropTarget`, `EventDropDetail`, `RangeSelectDetail`, `KeyboardAxes`, and `DragState`.
+- 26ae0b3: Accessible names and keyboard-move announcements can be translated. `CalendarRoot` (and `useCalendar`) take
+  `labels`, a partial `CalendarLabels` merged over `defaultLabels` from `@calends/core`, for the day cells, "+N more",
+  resource cells, the unassigned timeline row, and the live region.
+
 ## 0.5.0
 
 ### Minor Changes
