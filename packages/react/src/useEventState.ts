@@ -1,7 +1,17 @@
-import { createContext, use, useMemo, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+    createContext,
+    use,
+    useMemo,
+    type FocusEvent,
+    type HTMLAttributes,
+    type KeyboardEvent,
+    type PointerEvent,
+} from 'react';
 import type { CalendarEvent, ResourceId } from '@calends/core';
 import type { KeyboardAxes } from '@calends/dom';
 import { useCalendarContext, useCalendarState, useCalendarStore } from './context.js';
+import { composeHandlers } from './Primitive.js';
+import { dataFlag } from './style.js';
 
 interface EventPrimitiveContextValue {
     event: CalendarEvent;
@@ -87,5 +97,36 @@ export function useEventState(
         unhighlight,
         onPointerDown,
         onKeyDown,
+    };
+}
+
+type EventHandlerProps = Pick<
+    HTMLAttributes<HTMLElement>,
+    'onPointerEnter' | 'onPointerLeave' | 'onFocus' | 'onBlur' | 'onPointerDown' | 'onKeyDown'
+>;
+
+/**
+ * The state attributes and handlers every event primitive renders. Spread after the app's props:
+ * each handler runs the app's first, then ours unless it called `preventDefault()`.
+ */
+export function eventProps(state: ReturnType<typeof useEventState>, app: EventHandlerProps) {
+    return {
+        'data-past': dataFlag(state.isPast),
+        'data-highlighted': dataFlag(state.isHighlighted),
+        'data-editable': dataFlag(state.isEditable),
+        'data-dragging': dataFlag(state.isDragging),
+        onPointerEnter: composeHandlers<PointerEvent<HTMLElement>>(
+            app.onPointerEnter,
+            state.highlight,
+        ),
+        onPointerLeave: composeHandlers<PointerEvent<HTMLElement>>(
+            app.onPointerLeave,
+            state.unhighlight,
+        ),
+        // React's focus events bubble, so these are Vue's focusin and focusout.
+        onFocus: composeHandlers<FocusEvent<HTMLElement>>(app.onFocus, state.highlight),
+        onBlur: composeHandlers<FocusEvent<HTMLElement>>(app.onBlur, state.unhighlight),
+        onPointerDown: composeHandlers(app.onPointerDown, state.onPointerDown),
+        onKeyDown: composeHandlers(app.onKeyDown, state.onKeyDown),
     };
 }

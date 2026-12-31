@@ -1,4 +1,3 @@
-import type { EventDropDetail, RangeSelectDetail } from '@calends/dom';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
@@ -7,31 +6,40 @@ import {
     dispatch,
     eventElement,
     installPointerStub,
+    layOutMinutes,
     MonthCalendar,
     pointer,
     pointerOver,
     pressOnWindow,
+    renderGantt,
     renderMonth,
+    renderResources,
+    renderTimeline,
+    renderWeek,
     settle,
+    withIntents,
+    type HostProps,
     type TestEvent,
 } from './test-harness.js';
 
 const allDay: TestEvent[] = [{ id: 1, title: 'Offsite', start: '2026-10-14' }];
 
-/** A month calendar with its intents collected, as Vue's tests read `emitted()`. */
-function mountMonth(props: Parameters<typeof renderMonth>[0] = {}) {
-    const onEventDrop = vi.fn<(detail: EventDropDetail<TestEvent>) => void>();
-    const onEventResize = vi.fn<(detail: EventDropDetail<TestEvent>) => void>();
-    const onRangeSelect = vi.fn<(detail: RangeSelectDetail) => void>();
-    const result = renderMonth({ onEventDrop, onEventResize, onRangeSelect, ...props });
+const timed: TestEvent[] = [
+    { id: 1, title: 'Standup', start: '2026-10-14T09:00:00', end: '2026-10-14T10:00:00' },
+];
 
-    return {
-        ...result,
-        drops: () => onEventDrop.mock.calls.map(([detail]) => detail),
-        resizes: () => onEventResize.mock.calls.map(([detail]) => detail),
-        selections: () => onRangeSelect.mock.calls.map(([detail]) => detail),
-    };
-}
+const assigned: TestEvent[] = [
+    { id: 1, title: 'Install', start: '2026-10-14', resourceIds: ['ana'] },
+];
+
+const mountMonth = (props: Partial<HostProps> = {}) => withIntents(renderMonth, props);
+const mountWeek = (props: Partial<HostProps> = {}) => withIntents(renderWeek, props);
+const mountResources = (props: Partial<HostProps> = {}) => withIntents(renderResources, props);
+const mountTimeline = (props: Partial<HostProps> = {}) => withIntents(renderTimeline, props);
+const mountGantt = (props: Partial<HostProps> = {}) => withIntents(renderGantt, props);
+
+const rowOf = (id: string | number) =>
+    eventElement(id).closest('[data-row]')?.getAttribute('data-row');
 
 type Calendar = ReturnType<typeof mountMonth>;
 
@@ -137,7 +145,18 @@ describe('keyboard moves', () => {
         expect(wall(calendar.drops()[0].end)).toBe('2026-10-16');
     });
 
-    it.todo('reports a change of row that also stretched as a drop');
+    it('reports a change of row that also stretched as a drop', async () => {
+        const calendar = mountResources({ events: assigned, editable: true });
+
+        await pickUp(1);
+        await pressOnWindow('ArrowDown');
+        await pressOnWindow('ArrowRight', { shiftKey: true });
+        await pressOnWindow(' ');
+
+        expect(calendar.resizes()).toHaveLength(0);
+        expect(calendar.drops()[0]).toMatchObject({ resourceId: 'bo', previousResourceId: 'ana' });
+        expect(wall(calendar.drops()[0].end)).toBe('2026-10-15');
+    });
 
     it('puts the event back on Escape and reports nothing', async () => {
         const calendar = mountMonth({ events: allDay, editable: true });
@@ -203,8 +222,30 @@ describe('keyboard moves', () => {
         expect(handle?.hasAttribute('data-calendar-control')).toBe(true);
     });
 
-    it.todo('moves timed events by the snap interval on the vertical axis');
-    it.todo('moves between resource rows with up and down');
+    it('moves timed events by the snap interval on the vertical axis', async () => {
+        const calendar = mountWeek({ events: timed, editable: true, snapMinutes: 30 });
+
+        await pickUp(1);
+        await pressOnWindow('ArrowDown');
+        await pressOnWindow('ArrowRight');
+        await pressOnWindow(' ');
+
+        expect(wall(calendar.drops()[0].start)).toBe('2026-10-15T09:30:00');
+        expect(wall(calendar.drops()[0].end)).toBe('2026-10-15T10:30:00');
+        expect(calendar.drops()[0].allDay).toBe(false);
+    });
+
+    it('moves between resource rows with up and down', async () => {
+        const calendar = mountResources({ events: assigned, editable: true });
+
+        await pickUp(1);
+        await pressOnWindow('ArrowDown');
+        expect(rowOf(1)).toBe('1');
+
+        await pressOnWindow(' ');
+        expect(calendar.drops()[0]).toMatchObject({ resourceId: 'bo', previousResourceId: 'ana' });
+        expect(wall(calendar.drops()[0].start)).toBe('2026-10-14');
+    });
 });
 
 describe('pointer drags', () => {
@@ -346,8 +387,34 @@ describe('pointer drags', () => {
         expect(click.defaultPrevented).toBe(true);
     });
 
-    it.todo('reads minutes from the pointer height in a time column');
-    it.todo('moves an event to another resource row');
+    it('reads minutes from the pointer height in a time column', () => {
+        const calendar = mountWeek({ events: timed, editable: true });
+        const [wednesday, thursday] = ['2026-10-14', '2026-10-15'].map((value) =>
+            document.querySelector<HTMLElement>(`[data-drop="time"][data-date="${value}"]`)!,
+        );
+
+        layOutMinutes(wednesday);
+        layOutMinutes(thursday);
+
+        // Grabbed at 9:20, released at 10:35: an hour and a quarter later, snapped to 15 minutes.
+        dragTo(1, wednesday, thursday, { fromY: 560, toY: 635 });
+        dispatch(window, pointer('pointerup'));
+
+        expect(wall(calendar.drops()[0].start)).toBe('2026-10-15T10:15:00');
+        expect(wall(calendar.drops()[0].end)).toBe('2026-10-15T11:15:00');
+    });
+
+    it('moves an event to another resource row', () => {
+        const calendar = mountResources({ events: assigned, editable: true });
+
+        dragTo(1, cell('2026-10-14', document, 0), cell('2026-10-15', document, 1));
+        expect(rowOf(1)).toBe('1');
+
+        dispatch(window, pointer('pointerup'));
+
+        expect(calendar.drops()[0]).toMatchObject({ resourceId: 'bo', previousResourceId: 'ana' });
+        expect(wall(calendar.drops()[0].start)).toBe('2026-10-15');
+    });
 
     it('swallows the click that ends a drag, so a link in the event does not open', () => {
         mountMonth({ events: allDay, editable: true });
@@ -673,8 +740,34 @@ describe('range select', () => {
         expect(selectedDays()).toEqual([]);
     });
 
-    it.todo('selects snapped minutes in a time column');
-    it.todo('carries the resource row of the selection');
+    it('selects snapped minutes in a time column', () => {
+        const calendar = mountWeek({ selectable: true });
+        const column = document.querySelector<HTMLElement>(
+            '[data-drop="time"][data-date="2026-10-14"]',
+        )!;
+
+        layOutMinutes(column);
+        pointerOver(column);
+        // 9:12 floors to 9:00 (rounding would give 9:15), and 10:50 ceils to 11:00.
+        dispatch(column, pointer('pointerdown', { clientY: 552 }));
+        dispatch(window, pointer('pointermove', { clientY: 650 }));
+        dispatch(window, pointer('pointerup'));
+
+        expect(wall(calendar.selections()[0].start)).toBe('2026-10-14T09:00:00');
+        expect(wall(calendar.selections()[0].end)).toBe('2026-10-14T11:00:00');
+        expect(calendar.selections()[0].allDay).toBe(false);
+    });
+
+    it('carries the resource row of the selection', () => {
+        const calendar = mountResources({ selectable: true });
+        const anchor = cell('2026-10-14', document, 1);
+
+        pointerOver(anchor);
+        dispatch(anchor, pointer('pointerdown'));
+        dispatch(window, pointer('pointerup'));
+
+        expect(calendar.selections()[0]).toMatchObject({ allDay: true, resourceId: 'bo' });
+    });
 
     it('starts nothing from an event, or when the calendar is not selectable', () => {
         const fromEvent = mountMonth({ selectable: true, events: allDay });
@@ -857,7 +950,71 @@ describe('while an event is held', () => {
 });
 
 describe('moving a held event out of view', () => {
-    it.todo('pages the week along with it and keeps focus on it');
-    it.todo("steps a timeline event past the visible hours into the next day's");
-    it.todo('leaves the date alone in a Gantt, whose axis fits its tasks');
+    it('pages the week along with it and keeps focus on it', async () => {
+        const calendar = mountWeek({
+            events: [
+                {
+                    id: 1,
+                    title: 'Review',
+                    start: '2026-10-17T09:00:00',
+                    end: '2026-10-17T10:00:00',
+                },
+            ],
+            editable: true,
+        });
+
+        await pickUp(1);
+        await pressOnWindow('ArrowRight');
+
+        expect(calendar.dates()).toEqual(['2026-10-18']);
+        expect(startDayOf(1)).toBe('2026-10-18');
+        expect(document.activeElement?.closest('[data-event-id]')).toBe(eventElement(1));
+
+        await pressOnWindow(' ');
+        expect(wall(calendar.drops()[0].start)).toBe('2026-10-18T09:00:00');
+    });
+
+    it("steps a timeline event past the visible hours into the next day's", async () => {
+        const calendar = mountTimeline({
+            events: [
+                { id: 1, title: 'Close', start: '2026-10-14T17:00:00', end: '2026-10-14T18:00:00' },
+            ],
+            editable: true,
+            snapMinutes: 30,
+            slotMinMinutes: 8 * 60,
+            slotMaxMinutes: 18 * 60,
+        });
+
+        await pickUp(1);
+        await pressOnWindow('ArrowRight');
+        expect(calendar.dates()).toEqual([]);
+
+        await pressOnWindow('ArrowRight');
+        expect(calendar.dates()).toEqual(['2026-10-15']);
+        expect(announcement()).toBe('Thu, Oct 15, 8:00 AM to Thu, Oct 15, 9:00 AM');
+        expect(document.activeElement?.closest('[data-event-id]')).toBe(eventElement(1));
+
+        await pressOnWindow('ArrowLeft');
+        expect(calendar.dates()).toEqual(['2026-10-15', '2026-10-14']);
+        expect(announcement()).toBe('Wed, Oct 14, 5:30 PM to Wed, Oct 14, 6:30 PM');
+
+        await pressOnWindow('ArrowRight');
+        await pressOnWindow(' ');
+        expect(wall(calendar.drops()[0].start)).toBe('2026-10-15T08:00:00');
+        expect(wall(calendar.drops()[0].end)).toBe('2026-10-15T09:00:00');
+    });
+
+    it('leaves the date alone in a Gantt, whose axis fits its tasks', async () => {
+        const calendar = mountGantt({
+            events: [{ id: 1, title: 'Launch', start: '2026-10-31' }],
+            editable: true,
+        });
+
+        await pickUp(1);
+        await pressOnWindow('ArrowRight');
+        await pressOnWindow(' ');
+
+        expect(calendar.dates()).toEqual([]);
+        expect(wall(calendar.drops()[0].start)).toBe('2026-11-01');
+    });
 });

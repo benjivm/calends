@@ -1,15 +1,9 @@
-import {
-    memo,
-    type FocusEvent,
-    type KeyboardEvent,
-    type PointerEvent,
-    type ReactNode,
-} from 'react';
+import { memo, type ReactNode } from 'react';
 import type { CalendarEvent, EventSegment, ResourceId } from '@calends/core';
 import type { KeyboardAxes } from '@calends/dom';
-import { composeHandlers, Primitive, type PrimitiveElementProps } from './Primitive.js';
+import { Primitive, type PrimitiveElementProps } from './Primitive.js';
 import { cssVars, dataFlag } from './style.js';
-import { EventPrimitiveContext, useEventState } from './useEventState.js';
+import { EventPrimitiveContext, eventProps, useEventState } from './useEventState.js';
 
 export type EventBarProps = PrimitiveElementProps<{
     segment: EventSegment;
@@ -35,12 +29,6 @@ export const EventBar = memo(function EventBar({
     resourceId,
     children,
     style,
-    onPointerEnter,
-    onPointerLeave,
-    onFocus,
-    onBlur,
-    onPointerDown,
-    onKeyDown,
     ...props
 }: EventBarProps) {
     const { event } = segment;
@@ -62,22 +50,7 @@ export const EventBar = memo(function EventBar({
                 data-all-day={dataFlag(event.allDay)}
                 data-continues-before={dataFlag(segment.continuesBefore)}
                 data-continues-after={dataFlag(segment.continuesAfter)}
-                data-past={dataFlag(state.isPast)}
-                data-highlighted={dataFlag(state.isHighlighted)}
-                data-editable={dataFlag(state.isEditable)}
-                data-dragging={dataFlag(state.isDragging)}
-                onPointerEnter={composeHandlers<PointerEvent<HTMLElement>>(
-                    onPointerEnter,
-                    state.highlight,
-                )}
-                onPointerLeave={composeHandlers<PointerEvent<HTMLElement>>(
-                    onPointerLeave,
-                    state.unhighlight,
-                )}
-                onFocus={composeHandlers<FocusEvent<HTMLElement>>(onFocus, state.highlight)}
-                onBlur={composeHandlers<FocusEvent<HTMLElement>>(onBlur, state.unhighlight)}
-                onPointerDown={composeHandlers(onPointerDown, state.onPointerDown)}
-                onKeyDown={composeHandlers<KeyboardEvent<HTMLElement>>(onKeyDown, state.onKeyDown)}
+                {...eventProps(state, props)}
             >
                 {typeof children === 'function' ? children({ event, segment }) : children}
             </Primitive>

@@ -68,3 +68,12 @@ export function createCalendarStore<T extends CalendarEventInput>(
 
     return { getState, subscribe, setFocus };
 }
+
+/** A start and end on an axis, as the selection and now primitives place themselves. */
+export interface Span {
+    start: number;
+    end: number;
+}
+
+export const sameSpan = (a: Span | null, b: Span | null) =>
+    a === b || (!!a && !!b && a.start === b.start && a.end === b.end);
