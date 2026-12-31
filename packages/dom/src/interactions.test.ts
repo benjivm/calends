@@ -4,7 +4,7 @@ import {
     type CalendarEventInput,
     type CalendarLabels,
 } from '@calends/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
     createInteractions,
     type EventDropDetail,
@@ -80,6 +80,10 @@ function setup(
         root: () => root,
         afterRender: () => Promise.resolve(),
         ...options,
+    });
+
+    onTestFinished(() => {
+        interactions.dispose();
     });
 
     bar.addEventListener('pointerdown', (event) => {
@@ -205,6 +209,36 @@ describe('pointer drag', () => {
         bar.dispatchEvent(pointer('pointerdown'));
 
         expect(interactions.getState().drag).toBeNull();
+    });
+    it('swallows only the click that ends a drag', () => {
+        vi.useFakeTimers();
+
+        const { bar, cell } = setup();
+        const click = () => {
+            const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+            bar.dispatchEvent(event);
+
+            return event.defaultPrevented;
+        };
+
+        underPointer = [cell('2026-10-14')];
+        bar.dispatchEvent(pointer('pointerdown'));
+        underPointer = [cell('2026-10-16')];
+        window.dispatchEvent(pointer('pointermove', { clientX: 20 }));
+        window.dispatchEvent(pointer('pointerup'));
+
+        expect(click()).toBe(true);
+        expect(click()).toBe(false);
+
+        // With no click right after the drag, a later one goes through.
+        bar.dispatchEvent(pointer('pointerdown'));
+        window.dispatchEvent(pointer('pointermove', { clientX: 20 }));
+        window.dispatchEvent(pointer('pointerup'));
+        vi.advanceTimersByTime(0);
+        vi.useRealTimers();
+
+        expect(click()).toBe(false);
     });
 });
 
@@ -481,5 +515,26 @@ describe('store', () => {
         window.dispatchEvent(pointer('pointerup'));
 
         expect(drops).toHaveLength(0);
+    });
+
+    it('stops swallowing the click that would end a drag once disposed', () => {
+        vi.useFakeTimers();
+
+        const { interactions, bar, cell } = setup();
+
+        underPointer = [cell('2026-10-14')];
+        bar.dispatchEvent(pointer('pointerdown'));
+        underPointer = [cell('2026-10-16')];
+        window.dispatchEvent(pointer('pointermove', { clientX: 20 }));
+        window.dispatchEvent(pointer('pointerup'));
+        interactions.dispose();
+        // Real timers drop the fake queue, so only dispose can remove the swallower now.
+        vi.useRealTimers();
+
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+        document.body.dispatchEvent(click);
+
+        expect(click.defaultPrevented).toBe(false);
     });
 });

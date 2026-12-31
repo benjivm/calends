@@ -421,15 +421,30 @@ export function createInteractions<T extends CalendarEventInput>(options: Intera
         }
     }
 
+    /** Removes a click swallower still waiting, so a calendar that unmounts doesn't eat one. */
+    let stopSwallowing: (() => void) | null = null;
+
     function swallowNextClick() {
+        stopSwallowing?.();
+
         const swallow = (event: MouseEvent) => {
             event.preventDefault();
             event.stopPropagation();
+            stop();
         };
-
-        window.addEventListener('click', swallow, { capture: true, once: true });
         // If no click follows (the pointer left the element), don't eat a later one.
-        setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+        const timer = setTimeout(() => {
+            stop();
+        }, 0);
+
+        function stop() {
+            window.removeEventListener('click', swallow, { capture: true });
+            clearTimeout(timer);
+            stopSwallowing = null;
+        }
+
+        window.addEventListener('click', swallow, { capture: true });
+        stopSwallowing = stop;
     }
 
     /** Ends the pointer gesture under way, from a pending long press to a drag. */
@@ -953,6 +968,7 @@ export function createInteractions<T extends CalendarEventInput>(options: Intera
     /** Ends any gesture or held key under way and drops the listeners. */
     function dispose() {
         releasePointer?.();
+        stopSwallowing?.();
         endKeyboardDrag();
         listeners.clear();
     }
