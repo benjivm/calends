@@ -169,7 +169,7 @@ ends, and give each instance its own `id`.
 | ------------------ | --------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `v-model:date`     | `Temporal.PlainDate`                    | today              | Any day in the period shown.                                                                                      |
 | `events`           | `readonly T[]`                          | `[]`               | See [Events](#events).                                                                                            |
-| `view`             | `'month' \| 'week' \| 'day'`            | `'month'`          | The period navigation pages by. A month's last day pages to the next month's last day, so Jan 31 doesn't drift.   |
+| `v-model:view`     | `'month' \| 'week' \| 'day'`            | `'month'`          | The period navigation pages by. A month's last day pages to the next month's last day, so Jan 31 doesn't drift.   |
 | `week-starts-on`   | `1`–`7` (ISO: 1 is Monday, 7 is Sunday) | `7`                |                                                                                                                   |
 | `time-zone`        | IANA zone string                        | the runtime's zone | Where timed events are placed.                                                                                    |
 | `locale`           | BCP 47 string                           | the runtime's      | For titles, weekday names, and labels.                                                                            |
@@ -204,6 +204,9 @@ Its default slot gets:
 | `visible-range` | `{ start, end }`     | The first and last days on screen: whole weeks in the month view, the period otherwise. Use it to fetch events. |
 | `prev` / `next` | `() => void`         | Page back or forward by the view.                                                                               |
 | `go-to-today`   | `() => void`         | Jump to today.                                                                                                  |
+| `view`          | `CalendarView`       | The bound view.                                                                                                 |
+| `set-view`      | `(view) => void`     | Switch views, keeping the date.                                                                                 |
+| `go-to-day`     | `(date) => void`     | Open a date in the day view, as when clicking a day in a month or week.                                         |
 
 ## Server rendering
 

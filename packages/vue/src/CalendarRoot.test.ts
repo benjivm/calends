@@ -1,11 +1,12 @@
-import { h } from 'vue';
-import { createMonthGrid } from '@calends/core';
+import { defineComponent, h } from 'vue';
+import { createMonthGrid, type CalendarView } from '@calends/core';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CalendarHeading from './CalendarHeading.vue';
 import CalendarNav from './CalendarNav.vue';
 import CalendarRoot from './CalendarRoot.vue';
 import { date, eventElement, mountWeek, TODAY } from './test-harness.js';
+import { injectCalendarContext } from './useCalendar.js';
 
 const navigation = (props: Record<string, unknown> = {}) => {
     const wrapper = mount(CalendarRoot, {
@@ -58,6 +59,50 @@ function visibleRange(props: Record<string, unknown>) {
     return { start: range?.start.toString(), end: range?.end.toString() };
 }
 
+/** Shows the focused date, which decides where the roving tab stop sits, and can move it. */
+const FocusedDate = defineComponent(() => {
+    const calendar = injectCalendarContext('FocusedDate');
+
+    return () => [
+        h('output', calendar.focusedDate.value.toString()),
+        h('button', { id: 'focus-later', onClick: () => calendar.focusDate(date('2026-10-28')) }),
+    ];
+});
+
+interface ViewSlot {
+    view: CalendarView;
+    setView: (view: CalendarView) => void;
+    goToDay: (date: Temporal.PlainDate) => void;
+}
+
+/** A root with buttons for the slot's view controls, and `v-model:view` wired up when `bound`. */
+function viewControls(props: Record<string, unknown> = {}, bound = true) {
+    const wrapper = mount(CalendarRoot, {
+        attachTo: document.body,
+        props: {
+            date: date('2026-10-15'),
+            today: TODAY,
+            locale: 'en-US',
+            ...props,
+            'onUpdate:date': (value: Temporal.PlainDate) => wrapper.setProps({ date: value }),
+            ...(bound && {
+                'onUpdate:view': (value: CalendarView) => wrapper.setProps({ view: value }),
+            }),
+        },
+        slots: {
+            default: ({ view, setView, goToDay }: ViewSlot) => [
+                h(CalendarHeading),
+                h('span', { id: 'view' }, view),
+                h(FocusedDate),
+                h('button', { id: 'week', onClick: () => setView('week') }),
+                h('button', { id: 'open', onClick: () => goToDay(date('2026-10-20')) }),
+            ],
+        },
+    });
+
+    return wrapper;
+}
+
 enableAutoUnmount(afterEach);
 
 describe('CalendarRoot', () => {
@@ -80,6 +125,60 @@ describe('CalendarRoot', () => {
         expect(wrapper.emitted('update:date')?.at(-1)).toEqual([date('2026-11-08')]);
         // Intl puts thin spaces around the range dash.
         expect(heading(wrapper)).toMatch(/^Nov 8\s–\s14, 2026$/);
+    });
+
+    it('switches views with v-model:view, keeping the date', async () => {
+        const wrapper = viewControls();
+
+        await wrapper.get('#week').trigger('click');
+
+        expect(wrapper.emitted('update:view')?.at(-1)).toEqual(['week']);
+        expect(wrapper.emitted('update:date')).toBeUndefined();
+        expect(wrapper.get('#view').text()).toBe('week');
+        expect(wrapper.attributes('data-view')).toBe('week');
+        expect(heading(wrapper)).toMatch(/^Oct 11\s–\s17, 2026$/);
+    });
+
+    it('opens a day in the day view with go-to-day', async () => {
+        const wrapper = viewControls({ view: 'week' });
+
+        await wrapper.get('#open').trigger('click');
+
+        expect(wrapper.emitted('update:view')?.at(-1)).toEqual(['day']);
+        expect(wrapper.emitted('update:date')?.at(-1)).toEqual([date('2026-10-20')]);
+        expect(wrapper.get('output').text()).toBe('2026-10-20');
+        expect(heading(wrapper)).toMatch(/October 20, 2026/);
+    });
+
+    it('keeps its own view when none is bound', async () => {
+        const wrapper = viewControls({}, false);
+
+        expect(wrapper.attributes('data-view')).toBe('month');
+
+        await wrapper.get('#open').trigger('click');
+
+        expect(wrapper.attributes('data-view')).toBe('day');
+        expect(wrapper.emitted('update:view')?.at(-1)).toEqual(['day']);
+    });
+
+    it('follows a view changed by the parent', async () => {
+        const wrapper = viewControls();
+
+        await wrapper.setProps({ view: 'day' });
+
+        expect(wrapper.attributes('data-view')).toBe('day');
+        expect(heading(wrapper)).toMatch(/October 15, 2026/);
+    });
+
+    it('brings focus back on screen when a shorter view leaves it off', async () => {
+        const wrapper = viewControls();
+
+        await wrapper.get('#focus-later').trigger('click');
+        expect(wrapper.get('output').text()).toBe('2026-10-28');
+
+        await wrapper.get('#week').trigger('click');
+
+        expect(wrapper.get('output').text()).toBe('2026-10-15');
     });
 
     it('returns to today, and marks the today button while the view shows it', async () => {

@@ -40,7 +40,8 @@ import {
 export interface UseCalendarOptions<T extends CalendarEventInput> {
     date: Ref<Temporal.PlainDate>;
     events?: MaybeRefOrGetter<readonly T[]>;
-    view?: MaybeRefOrGetter<CalendarView>;
+    /** Written by `setView` and `goToDay`; without it the calendar keeps its own, starting on `month`. */
+    view?: Ref<CalendarView>;
     weekStartsOn?: MaybeRefOrGetter<WeekDay>;
     timeZone?: MaybeRefOrGetter<string | undefined>;
     locale?: MaybeRefOrGetter<string | undefined>;
@@ -82,7 +83,7 @@ export function useCalendar<T extends CalendarEventInput>(options: UseCalendarOp
     assertTemporal();
 
     const { date } = options;
-    const view = computed(() => toValue(options.view) ?? 'month');
+    const view = options.view ?? ref<CalendarView>('month');
     const weekStartsOn = computed(() => toValue(options.weekStartsOn) ?? 7);
     const timeZone = computed(() => toValue(options.timeZone) ?? localTimeZone());
     const locale = computed(() => toValue(options.locale));
@@ -231,6 +232,16 @@ export function useCalendar<T extends CalendarEventInput>(options: UseCalendarOp
         focusedDate.value = value;
     }
 
+    function setView(value: CalendarView) {
+        view.value = value;
+    }
+
+    /** Opens one day in the day view, like clicking a date in a month or week. */
+    function goToDay(value: Temporal.PlainDate) {
+        setView('day');
+        setDate(value);
+    }
+
     /** Moves focus, and pages the view when the date leaves the current period. */
     function focusDate(value: Temporal.PlainDate) {
         focusedDate.value = value;
@@ -262,6 +273,8 @@ export function useCalendar<T extends CalendarEventInput>(options: UseCalendarOp
         title,
         visibleRange,
         setDate,
+        setView,
+        goToDay,
         focusDate,
         prev: () => setDate(navigate(date.value, view.value, -1)),
         next: () => setDate(navigate(date.value, view.value, 1)),

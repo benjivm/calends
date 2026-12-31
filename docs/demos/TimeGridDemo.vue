@@ -31,7 +31,8 @@ const { status, onDrop, onResize, onSelect } = useDemoState(
         </template>
 
         <TimeGridCalendar
-            :view="view"
+            v-model:view="view"
+            drill-down
             :events="events"
             :editable="editable"
             :selectable="selectable"

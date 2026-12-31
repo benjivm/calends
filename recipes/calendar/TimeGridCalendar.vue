@@ -9,8 +9,14 @@ export interface TimeGridCalendarEvent extends CalendarEventInput {
 </script>
 
 <script setup lang="ts" generic="T extends TimeGridCalendarEvent">
-import { onMounted, useTemplateRef } from 'vue';
-import type { CalendarEvent, EventSegment, TimedEventLayout, WeekDay } from '@calends/core';
+import { computed, onMounted, useTemplateRef } from 'vue';
+import type {
+    CalendarEvent,
+    CalendarView,
+    EventSegment,
+    TimedEventLayout,
+    WeekDay,
+} from '@calends/core';
 import {
     CalendarRoot,
     EventBar,
@@ -33,7 +39,8 @@ import CalendarToolbar from './CalendarToolbar.vue';
 const props = withDefaults(
     defineProps<{
         events?: readonly T[];
-        view?: 'week' | 'day';
+        /** Makes the week's day headers buttons that open that day; bind `v-model:view` to come back. */
+        drillDown?: boolean;
         /** First and last hour drawn each day. */
         startHour?: number;
         endHour?: number;
@@ -51,7 +58,6 @@ const props = withDefaults(
     }>(),
     {
         events: () => [],
-        view: 'week',
         startHour: 0,
         endHour: 24,
         scrollToHour: 7,
@@ -75,6 +81,15 @@ defineSlots<{
 const date = defineModel<Temporal.PlainDate>('date', {
     default: () => Temporal.Now.plainDateISO(),
 });
+
+const view = defineModel<'week' | 'day'>('view', { default: 'week' });
+
+const linksDays = computed(() => props.drillDown && view.value === 'week');
+
+/** The root's view can also be `month`, which this recipe doesn't draw. */
+function onViewUpdate(value: CalendarView) {
+    if (value !== 'month') view.value = value;
+}
 
 const body = useTemplateRef('body');
 
@@ -105,6 +120,7 @@ const timeLabel = (event: CalendarEvent) =>
 
 <template>
     <CalendarRoot
+        v-slot="{ goToDay }"
         v-model:date="date"
         :view="view"
         :events="events"
@@ -121,6 +137,7 @@ const timeLabel = (event: CalendarEvent) =>
         @event-drop="emit('event-drop', $event)"
         @event-resize="emit('event-resize', $event)"
         @range-select="emit('range-select', $event)"
+        @update:view="onViewUpdate"
     >
         <CalendarToolbar>
             <slot name="toolbar" />
@@ -134,11 +151,20 @@ const timeLabel = (event: CalendarEvent) =>
                 class="grid grid-cols-[var(--gutter)_repeat(var(--day-count),minmax(0,1fr))] border-b border-border bg-muted"
             >
                 <div class="border-r border-border" />
-                <div
+                <component
+                    :is="linksDays ? 'button' : 'div'"
                     v-for="day in days"
                     :key="day.date.toString()"
+                    :type="linksDays ? 'button' : undefined"
+                    :aria-label="
+                        linksDays
+                            ? `Open ${day.date.toLocaleString(locale, { dateStyle: 'full' })}`
+                            : undefined
+                    "
                     :data-today="day.isToday ? '' : undefined"
-                    class="group flex items-baseline gap-1.5 border-r border-border px-2 py-1.5 text-xs text-muted-foreground last:border-r-0"
+                    class="group flex items-baseline gap-1.5 border-r border-border px-2 py-1.5 text-left text-xs text-muted-foreground outline-none last:border-r-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    :class="linksDays && 'hover:bg-accent hover:text-accent-foreground'"
+                    @click="linksDays && goToDay(day.date)"
                 >
                     <span class="font-medium">
                         {{ day.date.toLocaleString(locale, { weekday: 'short' }) }}
@@ -148,7 +174,7 @@ const timeLabel = (event: CalendarEvent) =>
                     >
                         {{ day.date.day }}
                     </span>
-                </div>
+                </component>
             </div>
 
             <div

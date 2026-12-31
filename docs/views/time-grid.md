@@ -18,6 +18,7 @@ column width, and an overnight event is split across the days it covers.
 This is the **`TimeGridCalendar` recipe**. Drag an event to move it, drag its top or bottom edge to
 change its times, or click or drag across empty hours to select a range. The red line marks the
 current time.
+Click a day's header to open that day; the switch goes back to the week.
 
 Add it with the [shadcn-vue CLI](/guide/theming#installing):
 
@@ -61,6 +62,10 @@ npx shadcn-vue@latest add https://benjivm.github.io/calends/r/time-grid-calendar
 `view` picks the period: `week` shows seven columns from `week-starts-on`, and `day` shows one. The
 `hours` slot prop lists each whole hour in the window, as minutes from midnight, for the gutter
 labels.
+
+To open a day from the week, call `go-to-day(date)` from `CalendarRoot`'s slot: it switches the view
+to `day` and moves to that date, through `v-model:view` and `v-model:date`. The recipe does this
+from its day headers when you pass `drill-down`.
 
 ## Placing events
 

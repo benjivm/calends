@@ -19,7 +19,6 @@ const props = withDefaults(
     defineProps<
         PrimitiveProps & {
             events?: readonly T[];
-            view?: CalendarView;
             weekStartsOn?: WeekDay;
             timeZone?: string;
             locale?: string;
@@ -43,7 +42,7 @@ const props = withDefaults(
             canEdit?: (event: T) => boolean;
         }
     >(),
-    { as: 'div', events: () => [], view: 'month', weekStartsOn: 7, fixedWeeks: false },
+    { as: 'div', events: () => [], weekStartsOn: 7, fixedWeeks: false },
 );
 
 const emit = defineEmits<{
@@ -72,6 +71,8 @@ const date = defineModel<Temporal.PlainDate>('date', {
     },
 });
 
+const view = defineModel<CalendarView>('view', { default: 'month' });
+
 // With `as-child`, `$el` is the child element rather than a wrapper.
 const rootComponent = useTemplateRef<{ $el: unknown }>('root');
 const rootElement = () => {
@@ -83,7 +84,7 @@ const rootElement = () => {
 const calendar = useCalendar<T>({
     date,
     events: () => props.events,
-    view: () => props.view,
+    view,
     weekStartsOn: () => props.weekStartsOn,
     timeZone: () => props.timeZone,
     locale: () => props.locale,
@@ -109,7 +110,8 @@ const calendar = useCalendar<T>({
     root: rootElement,
 });
 
-watch(date, (value) => {
+// A shorter view can leave the focused day off screen, so the roving tab stop would vanish.
+watch([date, view], ([value]) => {
     const { start, end } = calendar.range.value;
     const focused = calendar.focusedDate.value;
 
@@ -143,11 +145,14 @@ const visuallyHidden = {
     >
         <slot
             :date="date"
+            :view="view"
             :title="calendar.title.value"
             :visible-range="calendar.visibleRange.value"
             :prev="calendar.prev"
             :next="calendar.next"
             :go-to-today="calendar.goToToday"
+            :set-view="calendar.setView"
+            :go-to-day="calendar.goToDay"
         />
         <div
             v-if="!asChild"
