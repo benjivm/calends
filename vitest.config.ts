@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
 
@@ -33,6 +34,16 @@ export default defineConfig({
                     name: 'vue',
                     include: ['packages/vue/src/**/*.test.ts'],
                     environment: 'happy-dom',
+                },
+            },
+            {
+                plugins: [react()],
+                resolve: { alias: fromSource },
+                test: {
+                    name: 'react',
+                    include: ['packages/react/src/**/*.test.{ts,tsx}'],
+                    environment: 'happy-dom',
+                    setupFiles: ['packages/react/src/test-setup.ts'],
                 },
             },
         ],

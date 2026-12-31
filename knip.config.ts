@@ -16,7 +16,7 @@ export default {
             ignoreDependencies: ['publint', '@arethetypeswrong/cli'],
         },
         'packages/*': {
-            project: ['src/**/*.{ts,vue}', 'scripts/**', '*.{js,ts}'],
+            project: ['src/**/*.{ts,tsx,vue}', 'scripts/**', '*.{js,ts}'],
         },
         docs: {
             entry: ['**/*.md', 'postcss.config.mjs'],

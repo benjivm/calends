@@ -1,0 +1,58 @@
+{
+    "name": "@calends/react",
+    "private": true,
+    "version": "0.4.1",
+    "description": "Headless React calendar primitives, styled with data attributes. Ships no CSS.",
+    "keywords": [
+        "react",
+        "calendar",
+        "headless",
+        "temporal",
+        "scheduler",
+        "gantt",
+        "timeline"
+    ],
+    "license": "MIT",
+    "author": "Ben Miller",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/benjivm/calends.git",
+        "directory": "packages/react"
+    },
+    "homepage": "https://github.com/benjivm/calends#readme",
+    "bugs": "https://github.com/benjivm/calends/issues",
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "scripts": {
+        "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-directive.mjs",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "dependencies": {
+        "@calends/core": "workspace:^",
+        "@calends/dom": "workspace:^"
+    },
+    "peerDependencies": {
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "devDependencies": {
+        "@testing-library/react": "^16.3.3",
+        "@types/react": "^19.3.4",
+        "@types/react-dom": "^19.3.0",
+        "react": "~19.3.1",
+        "react-dom": "~19.3.1"
+    }
+}

@@ -1,5 +1,7 @@
+import react from '@eslint-react/eslint-plugin';
 import eslint from '@eslint/js';
 import prettier from 'eslint-config-prettier';
+import reactHooks from 'eslint-plugin-react-hooks';
 import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -105,6 +107,21 @@ export default tseslint.config(
         },
     },
     {
+        files: ['packages/react/**/*.{ts,tsx}'],
+        extends: [
+            react.configs['recommended-type-checked'],
+            reactHooks.configs.flat['recommended-latest'],
+        ],
+    },
+    {
+        // A Slot merges its props into whatever single child it's given, which is what these do.
+        files: ['packages/react/src/Primitive.tsx'],
+        rules: {
+            '@eslint-react/no-children-to-array': 'off',
+            '@eslint-react/no-clone-element': 'off',
+        },
+    },
+    {
         files: ['recipes/**'],
         rules: {
             'no-restricted-imports': [
@@ -135,7 +152,7 @@ export default tseslint.config(
         rules: { 'vue/one-component-per-file': 'off' },
     },
     {
-        files: ['**/*.test.ts', '**/test-harness.ts'],
+        files: ['**/*.test.{ts,tsx}', '**/test-harness.{ts,tsx}'],
         rules: {
             // `@vue/test-utils` types `wrapper.element` loosely.
             '@typescript-eslint/no-unsafe-member-access': 'off',

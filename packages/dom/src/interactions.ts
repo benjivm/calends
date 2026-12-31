@@ -352,22 +352,30 @@ export function createInteractions<T extends CalendarEventInput>(options: Intera
     }
 
     /** The events with the dragged one at its preview position, for every layout to render. */
-    function displayEvents(current = store): readonly CalendarEvent<T>[] {
+    /**
+     * `events` defaults to the option's; a binding that renders before its getters catch up (React)
+     * passes the ones it's rendering.
+     */
+    function displayEvents(
+        current = store,
+        events: readonly CalendarEvent<T>[] = options.events(),
+    ): readonly CalendarEvent<T>[] {
         const held = current.drag;
 
-        if (!held?.started) return options.events();
+        if (!held?.started) return events;
 
-        return options
-            .events()
-            .map((event) => (event.id === held.event.id ? withTimes(event, held.preview) : event));
+        return events.map((event) =>
+            event.id === held.event.id ? withTimes(event, held.preview) : event,
+        );
     }
 
     /** Resource ids with the dragged event moved to its preview row. */
     function displayResourceIds(
         event: T,
         current = store,
+        getResourceIds = options.getResourceIds,
     ): readonly ResourceId[] | null | undefined {
-        const ids = options.getResourceIds?.(event);
+        const ids = getResourceIds?.(event);
         const state = current.drag;
 
         if (
