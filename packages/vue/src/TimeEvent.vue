@@ -9,7 +9,7 @@ import { useEventState } from './useEventState.js';
  * Exposes its placement as CSS variables: `--event-offset` and `--event-length` as percentages
  * of the window for `top` and `height`, the same in minutes, and its column.
  */
-const props = withDefaults(defineProps<PrimitiveProps & { layout: TimedEventLayout<any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { layout: TimedEventLayout }>(), {
     as: 'div',
 });
 

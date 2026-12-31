@@ -9,7 +9,7 @@ import { useEventState } from './useEventState.js';
  * Exposes its placement as `--bar-offset` and `--bar-length` (percentages of the axis), and
  * `--bar-start` and `--bar-end` in days from its start.
  */
-const props = withDefaults(defineProps<PrimitiveProps & { row: GanttRow<any> }>(), { as: 'div' });
+const props = withDefaults(defineProps<PrimitiveProps & { row: GanttRow }>(), { as: 'div' });
 
 const { gantt } = injectCalendarContext('GanttBar');
 

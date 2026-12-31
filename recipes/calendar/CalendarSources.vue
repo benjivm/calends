@@ -46,8 +46,8 @@ function toggle(id: string) {
             type="button"
             :aria-pressed="!hidden.includes(source.id)"
             :style="{ '--source-color': source.color }"
-            @click="toggle(source.id)"
             class="group inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-sm font-medium text-foreground shadow-xs outline-none [--source-color:var(--primary)] hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[pressed=false]:text-muted-foreground"
+            @click="toggle(source.id)"
         >
             <span
                 aria-hidden="true"

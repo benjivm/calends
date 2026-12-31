@@ -9,7 +9,7 @@ import { injectCalendarContext } from './useCalendar.js';
  * Renders only in now's column, which can differ from `data-today` when `today` is set, and inside
  * the visible window; exposes `--now-offset` as a percentage of the window, and `--now` in minutes.
  */
-const props = withDefaults(defineProps<PrimitiveProps & { day: TimeGridDay<any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { day: TimeGridDay }>(), {
     as: 'div',
 });
 

@@ -4,7 +4,7 @@ import type { TimelineRow } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 import { injectCalendarContext } from './useCalendar.js';
 
-const props = withDefaults(defineProps<PrimitiveProps & { row: TimelineRow<any, any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { row: TimelineRow }>(), {
     as: 'div',
 });
 

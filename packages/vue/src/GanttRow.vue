@@ -2,7 +2,7 @@
 import type { GanttRow } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 
-withDefaults(defineProps<PrimitiveProps & { row: GanttRow<any> }>(), { as: 'div' });
+withDefaults(defineProps<PrimitiveProps & { row: GanttRow }>(), { as: 'div' });
 </script>
 
 <template>

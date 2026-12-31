@@ -128,7 +128,7 @@ export function orderedRange<V extends Temporal.PlainDate | number>(a: V, b: V):
     const before =
         typeof a === 'number'
             ? a <= (b as number)
-            : Temporal.PlainDate.compare(a as Temporal.PlainDate, b as Temporal.PlainDate) <= 0;
+            : Temporal.PlainDate.compare(a, b as Temporal.PlainDate) <= 0;
 
     return before ? [a, b] : [b, a];
 }

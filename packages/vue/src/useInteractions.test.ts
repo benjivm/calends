@@ -425,7 +425,7 @@ describe('touch', () => {
         expect(wall(drops(wrapper)[0].start)).toBe('2026-10-16');
     });
 
-    it('keeps the context menu shut during a long press', async () => {
+    it('keeps the context menu shut during a long press', () => {
         const wrapper = mountMonth({ events: allDay, editable: true });
         const bar = eventElement(wrapper, 1);
 
@@ -443,7 +443,7 @@ describe('touch', () => {
         expect(later.defaultPrevented).toBe(false);
     });
 
-    it('leaves touches on events alone when the calendar is not editable', async () => {
+    it('leaves touches on events alone when the calendar is not editable', () => {
         const wrapper = mountMonth({ events: allDay });
         const bar = eventElement(wrapper, 1);
 
@@ -537,7 +537,7 @@ describe('touch', () => {
         expect(eventElement(wrapper, 1).hasAttribute('data-highlighted')).toBe(false);
     });
 
-    it('drops a pending long press when the calendar unmounts', async () => {
+    it('drops a pending long press when the calendar unmounts', () => {
         const wrapper = mountMonth({ events: allDay, editable: true });
         const bar = eventElement(wrapper, 1);
 

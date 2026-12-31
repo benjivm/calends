@@ -4,7 +4,7 @@ import { injectCalendarContext } from './useCalendar.js';
 import type { KeyboardAxes } from './useInteractions.js';
 
 interface EventPrimitiveContext {
-    event: () => CalendarEvent<any>;
+    event: () => CalendarEvent;
 }
 
 const EVENT_CONTEXT: InjectionKey<EventPrimitiveContext> = Symbol('CalendarEventPrimitive');
@@ -16,7 +16,7 @@ const EVENT_CONTEXT: InjectionKey<EventPrimitiveContext> = Symbol('CalendarEvent
  */
 export function useEventState(
     component: string,
-    event: MaybeRefOrGetter<CalendarEvent<any>>,
+    event: MaybeRefOrGetter<CalendarEvent>,
     interaction: {
         axes: MaybeRefOrGetter<KeyboardAxes>;
         resourceId?: MaybeRefOrGetter<ResourceId | null | undefined>;

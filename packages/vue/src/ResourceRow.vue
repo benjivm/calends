@@ -2,7 +2,7 @@
 import type { ResourceRow } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 
-withDefaults(defineProps<PrimitiveProps & { row: ResourceRow<any, any> }>(), { as: 'div' });
+withDefaults(defineProps<PrimitiveProps & { row: ResourceRow }>(), { as: 'div' });
 </script>
 
 <template>

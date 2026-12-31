@@ -10,7 +10,7 @@ import { injectCalendarContext } from './useCalendar.js';
  * `--selection-offset` and `--selection-length` as percentages of the window, and
  * `--selection-start` and `--selection-end` in minutes from its top.
  */
-const props = withDefaults(defineProps<PrimitiveProps & { day: TimeGridDay<any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { day: TimeGridDay }>(), {
     as: 'div',
 });
 
@@ -23,7 +23,7 @@ const range = computed(() => {
 
     const offset = timeGrid.value.slotMinMinutes;
 
-    return { start: selected.startMinutes! - offset, end: selected.endMinutes! - offset };
+    return { start: selected.startMinutes - offset, end: selected.endMinutes - offset };
 });
 </script>
 

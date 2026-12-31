@@ -5,7 +5,7 @@ import { Primitive, type PrimitiveProps } from './Primitive.js';
 import { injectCalendarContext } from './useCalendar.js';
 
 /** Renders nothing on days where every event fits, so the recipe can place it unconditionally. */
-const props = withDefaults(defineProps<PrimitiveProps & { day: MonthDay<any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { day: MonthDay }>(), {
     as: 'button',
 });
 

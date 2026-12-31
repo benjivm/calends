@@ -13,7 +13,7 @@ import { useEventState } from './useEventState.js';
 const props = withDefaults(
     defineProps<
         PrimitiveProps & {
-            item: TimelineItem<any>;
+            item: TimelineItem;
             /** The row it's drawn in, so moving it can change resource. */
             resourceId?: ResourceId | null;
         }

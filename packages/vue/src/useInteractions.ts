@@ -806,7 +806,7 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
             keyboardEvent.preventDefault();
             keyboardEvent.stopPropagation();
             cancelKeyboardDrag();
-            refocus(event);
+            void refocus(event);
 
             return;
         }
@@ -818,12 +818,12 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
             endKeyboardDrag();
             commit({ ...state, kind: isPureStretch(state) ? 'resize-end' : 'move' });
             announcement.value = `Dropped. ${describe(state.preview)}.`;
-            refocus(event);
+            void refocus(event);
 
             return;
         }
 
-        const directions: Record<string, [number, 'horizontal' | 'vertical']> = {
+        const directions: Partial<Record<string, [number, 'horizontal' | 'vertical']>> = {
             ArrowLeft: [-1, 'horizontal'],
             ArrowRight: [1, 'horizontal'],
             ArrowUp: [-1, 'vertical'],
@@ -883,7 +883,7 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
             options.onLeaveRange?.(startDay);
         }
 
-        refocus(event);
+        void refocus(event);
     }
 
     /**

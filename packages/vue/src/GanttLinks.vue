@@ -30,7 +30,7 @@ const calendar = injectCalendarContext('GanttLinks');
 const svg = ref<SVGSVGElement | null>(null);
 
 interface MeasuredLink {
-    link: GanttLink<any>;
+    link: GanttLink;
     path: string;
     arrow: string;
     /** Where a right-aligned label ends. The last leg runs through open track, unlike legs that cross rows. */
@@ -104,7 +104,7 @@ onMounted(() => {
         observer.observe(svg.value.parentElement);
     }
 
-    nextTick(scheduleMeasure);
+    void nextTick(scheduleMeasure);
 });
 
 onBeforeUnmount(() => {

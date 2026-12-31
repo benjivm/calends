@@ -102,7 +102,7 @@ const date = defineModel<Temporal.PlainDate>('date', {
     default: () => Temporal.Now.plainDateISO(),
 });
 
-const scroller = useTemplateRef('scroller');
+const scroller = useTemplateRef<HTMLDivElement>('scroller');
 
 /** Scrolls the track to `scrollToHour`, on today when it's in view. */
 function scrollToStart() {

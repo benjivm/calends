@@ -232,13 +232,13 @@ function resolveLinks<T extends CalendarEventInput>(
  * All-day tasks finish at the end of their last day, so a successor starting that day overlaps it. Timed
  * tasks only compare dates: finishing at 10:00 and starting at 14:00 the same day is fine.
  */
-function startsBeforeFinish(from: GanttRow<any>, to: GanttRow<any>) {
+function startsBeforeFinish(from: GanttRow, to: GanttRow) {
     const gap = Temporal.PlainDate.compare(to.event.startDate, from.event.endDate);
 
     return from.event.allDay && to.event.allDay ? gap <= 0 : gap < 0;
 }
 
-function startsAfter(row: GanttRow<any>, other: GanttRow<any>) {
+function startsAfter(row: GanttRow, other: GanttRow) {
     const byStart = Temporal.PlainDate.compare(row.event.startDate, other.event.startDate);
 
     return byStart > 0 || (byStart === 0 && row.endOffset > other.endOffset);

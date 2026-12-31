@@ -16,13 +16,20 @@ pnpm install
 pnpm test        # vitest projects: core (node) and vue (happy-dom); --project vue to run one
 pnpm typecheck   # tsc for core, vue-tsc for vue, docs, and recipes, all strict
 pnpm build       # the two packages: core first, then vue (vue resolves core from its dist)
+pnpm lint        # ESLint (type-aware, so build first) and knip
+pnpm check:packages  # publint and attw on each built package
 pnpm docs:dev    # VitePress, with @calends/* aliased to source so library edits hot-reload
 pnpm docs:build  # what CI and the Pages deploy run
 pnpm format      # prettier --write (format:check to verify)
 pnpm changeset   # record a change for release
 ```
 
-Run `pnpm build` after changing core if you're type-checking or building vue, since vue reads core's `dist` types.
+Run `pnpm build` after changing core if you're type-checking, linting, or building vue, since vue reads core's
+`dist` types.
+
+ESLint enforces the architecture rules below where it can (core imports no framework or DOM, recipes import only
+`@calends/*`, `vue`, and `reka-ui`, no `<style>` blocks). Fix what it finds; disable a rule only in
+`eslint.config.js`, with the reason beside it.
 
 A new dependency with an install script needs an `allowBuilds` entry in `pnpm-workspace.yaml`. Locally pnpm only warns
 about it, but in CI (`CI=true`) the install fails with `ERR_PNPM_IGNORED_BUILDS`. Check with `CI=true pnpm install`.

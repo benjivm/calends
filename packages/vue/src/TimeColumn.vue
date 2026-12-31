@@ -4,7 +4,7 @@ import type { TimeGridDay } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 import { injectCalendarContext } from './useCalendar.js';
 
-const props = withDefaults(defineProps<PrimitiveProps & { day: TimeGridDay<any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { day: TimeGridDay }>(), {
     as: 'div',
 });
 

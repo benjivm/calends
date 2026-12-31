@@ -4,7 +4,7 @@ import type { MonthDay } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 import { injectCalendarContext } from './useCalendar.js';
 
-const props = withDefaults(defineProps<PrimitiveProps & { day: MonthDay<any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { day: MonthDay }>(), {
     as: 'div',
 });
 

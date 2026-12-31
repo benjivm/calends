@@ -11,7 +11,7 @@ import type { KeyboardAxes } from './useInteractions.js';
 const props = withDefaults(
     defineProps<
         PrimitiveProps & {
-            segment: EventSegment<any>;
+            segment: EventSegment;
             /** How arrow keys move it once picked up; a month grid moves by days and weeks. */
             keyboardAxes?: KeyboardAxes;
             /** The resource row it's drawn in, so moving it can change resource. */

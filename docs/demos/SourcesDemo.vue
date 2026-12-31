@@ -43,8 +43,8 @@ const colors = new Map(calendars.map((calendar) => [calendar.id, calendar.color]
 
 const visible = computed(() =>
     events.value
-        .filter((item) => !hidden.value.includes(item.calendar!))
-        .map((item) => ({ ...item, color: colors.get(item.calendar!) })),
+        .filter((item) => !hidden.value.includes(item.calendar))
+        .map((item) => ({ ...item, color: colors.get(item.calendar) })),
 );
 
 const { status, onDrop, onResize } = useDemoState(

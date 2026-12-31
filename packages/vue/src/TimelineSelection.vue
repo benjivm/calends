@@ -10,7 +10,7 @@ import { injectCalendarContext } from './useCalendar.js';
  * `--selection-offset` and `--selection-length` as percentages of the axis, and
  * `--selection-start` and `--selection-end` in axis minutes.
  */
-const props = withDefaults(defineProps<PrimitiveProps & { row: TimelineRow<any, any> }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { row: TimelineRow }>(), {
     as: 'div',
 });
 
@@ -27,8 +27,8 @@ const range = computed(() => {
         daysBetween(start, date) * windowMinutes + minutes - slotMinMinutes;
 
     return {
-        start: toAxis(selected.startDate, selected.startMinutes!),
-        end: toAxis(selected.endDate, selected.endMinutes!),
+        start: toAxis(selected.startDate, selected.startMinutes),
+        end: toAxis(selected.endDate, selected.endMinutes),
     };
 });
 </script>

@@ -120,7 +120,7 @@ const titleOf = (row: GanttRowData) => sourceOf(row.event).title ?? String(row.e
 const fitsLabel = (row: GanttRowData, text: string) =>
     (row.endOffset - row.startOffset) * dayWidthRem[scale.value] * 16 >= text.length * 6.5 + 20;
 
-const scroller = useTemplateRef('scroller');
+const scroller = useTemplateRef<HTMLDivElement>('scroller');
 
 /** Scrolls so `date` sits a third of the way into the visible track. */
 function scrollToDate(date: Temporal.PlainDate | string) {

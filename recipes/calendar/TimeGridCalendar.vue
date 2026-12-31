@@ -91,7 +91,7 @@ function onViewUpdate(value: CalendarView) {
     if (value !== 'month') view.value = value;
 }
 
-const body = useTemplateRef('body');
+const body = useTemplateRef<HTMLDivElement>('body');
 
 onMounted(() => {
     const window = (props.endHour - props.startHour) * 60;

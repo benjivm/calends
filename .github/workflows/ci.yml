@@ -26,10 +26,14 @@ jobs:
 
       - run: pnpm format:check
 
-      # Before typecheck: vue resolves @calends/core from its built declarations.
+      # Before typecheck and lint: vue resolves @calends/core from its built declarations.
       - run: pnpm build
 
+      - run: pnpm check:packages
+
       - run: pnpm typecheck
+
+      - run: pnpm lint
 
       - run: pnpm test
 

@@ -2,6 +2,9 @@
     "name": "calends-recipes",
     "private": true,
     "type": "module",
+    "scripts": {
+        "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+    },
     "dependencies": {
         "@calends/core": "workspace:*",
         "@calends/vue": "workspace:*",

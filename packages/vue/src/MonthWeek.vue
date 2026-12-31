@@ -2,7 +2,7 @@
 import type { MonthWeek } from '@calends/core';
 import { Primitive, type PrimitiveProps } from './Primitive.js';
 
-withDefaults(defineProps<PrimitiveProps & { week: MonthWeek<any> }>(), { as: 'div' });
+withDefaults(defineProps<PrimitiveProps & { week: MonthWeek }>(), { as: 'div' });
 </script>
 
 <template>

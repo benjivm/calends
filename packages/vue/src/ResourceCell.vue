@@ -7,7 +7,7 @@ import { injectCalendarContext } from './useCalendar.js';
 const props = withDefaults(
     defineProps<
         PrimitiveProps & {
-            cell: ResourceCell<any>;
+            cell: ResourceCell;
             /** Index of the row, for keyboard focus. */
             rowIndex: number;
             /** The resource's name, for the cell's accessible label. */

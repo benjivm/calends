@@ -62,7 +62,7 @@ const Slot = defineComponent({
 
             if (index === -1) return children;
 
-            const child = children[index]!;
+            const child = children[index];
 
             // The child's own template ref would otherwise point at the clone's source vnode.
             delete child.props?.ref;
