@@ -18,15 +18,26 @@ lines between rows.
 This is the **`GanttCalendar` recipe**. Drag a bar to move it or stretch either edge, switch the
 zoom, and hover a bar to light up its links. A name that doesn't fit inside its bar goes beside it.
 
-Add it with the [shadcn-vue CLI](/guide/theming#installing):
+Add it with the [shadcn-vue or shadcn/ui CLI](/guide/theming#installing):
 
-```sh
+::: code-group
+
+```sh [Vue]
 npx shadcn-vue@latest add https://benjivm.github.io/calends/r/gantt-calendar.json
 ```
 
-::: details The recipe's source
-<<< @/../recipes/calendar/GanttCalendar.vue
+```sh [React]
+npx shadcn@latest add https://benjivm.github.io/calends/r/react/gantt-calendar.json
+```
+
 :::
+
+::::: details The recipe's source
+:::: code-group
+<<< @/../recipes/calendar/GanttCalendar.vue [Vue]
+<<< @/../recipes-react/calendar/GanttCalendar.tsx [React]
+::::
+:::::
 
 ## Rows and the axis
 

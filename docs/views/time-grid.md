@@ -20,15 +20,26 @@ change its times, or click or drag across empty hours to select a range. The red
 current time.
 Click a day's header to open that day; the switch goes back to the week.
 
-Add it with the [shadcn-vue CLI](/guide/theming#installing):
+Add it with the [shadcn-vue or shadcn/ui CLI](/guide/theming#installing):
 
-```sh
+::: code-group
+
+```sh [Vue]
 npx shadcn-vue@latest add https://benjivm.github.io/calends/r/time-grid-calendar.json
 ```
 
-::: details The recipe's source
-<<< @/../recipes/calendar/TimeGridCalendar.vue
+```sh [React]
+npx shadcn@latest add https://benjivm.github.io/calends/r/react/time-grid-calendar.json
+```
+
 :::
+
+::::: details The recipe's source
+:::: code-group
+<<< @/../recipes/calendar/TimeGridCalendar.vue [Vue]
+<<< @/../recipes-react/calendar/TimeGridCalendar.tsx [React]
+::::
+:::::
 
 ## Anatomy
 

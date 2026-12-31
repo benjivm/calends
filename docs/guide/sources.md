@@ -15,13 +15,24 @@ filter, and coloring them is a field on each event.
 The legend is the **`CalendarSources` recipe**, in the `toolbar` slot of `MonthCalendar`. It works
 the same in every view's toolbar.
 
-```sh
+::: code-group
+
+```sh [Vue]
 npx shadcn-vue@latest add https://benjivm.github.io/calends/r/calendar-sources.json
 ```
 
-::: details The recipe's source
-<<< @/../recipes/calendar/CalendarSources.vue
+```sh [React]
+npx shadcn@latest add https://benjivm.github.io/calends/r/react/calendar-sources.json
+```
+
 :::
+
+::::: details The recipe's source
+:::: code-group
+<<< @/../recipes/calendar/CalendarSources.vue [Vue]
+<<< @/../recipes-react/calendar/CalendarSources.tsx [React]
+::::
+:::::
 
 ## Merging
 

@@ -21,15 +21,26 @@ across empty days to create an event. With a bar focused, Space picks it up and 
 The demo commits each change to local state the way your app would, so turning off `editable` stops new
 events too.
 
-Add it with the [shadcn-vue CLI](/guide/theming#installing):
+Add it with the [shadcn-vue or shadcn/ui CLI](/guide/theming#installing):
 
-```sh
+::: code-group
+
+```sh [Vue]
 npx shadcn-vue@latest add https://benjivm.github.io/calends/r/month-calendar.json
 ```
 
-::: details The recipe's source
-<<< @/../recipes/calendar/MonthCalendar.vue
+```sh [React]
+npx shadcn@latest add https://benjivm.github.io/calends/r/react/month-calendar.json
+```
+
 :::
+
+::::: details The recipe's source
+:::: code-group
+<<< @/../recipes/calendar/MonthCalendar.vue [Vue]
+<<< @/../recipes-react/calendar/MonthCalendar.tsx [React]
+::::
+:::::
 
 ## Anatomy
 

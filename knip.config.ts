@@ -20,13 +20,16 @@ export default {
         },
         docs: {
             entry: ['**/*.md', 'postcss.config.mjs'],
-            project: ['**/*.{md,ts,vue,css}'],
+            project: ['**/*.{md,ts,tsx,vue,css}'],
             // Recipes import it; the docs list it so Vite can dedupe it.
             ignoreDependencies: ['reka-ui'],
         },
         // Recipes are copied into apps through the registry, so every file is an entry.
         recipes: {
             entry: ['calendar/*.vue'],
+        },
+        'recipes-react': {
+            entry: ['calendar/*.tsx', '*.test.tsx'],
         },
     },
     compilers: {

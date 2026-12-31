@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitepress';
 import { writeRegistry } from './registry';
 
@@ -10,7 +11,7 @@ const fromRoot = (path: string) => fileURLToPath(new URL(`../../${path}`, import
 export default defineConfig({
     title: 'Calends',
     description:
-        'Headless calendar for Vue: month, time grid, resource, timeline, and Gantt views on native Temporal.',
+        'Headless calendar for Vue and React: month, time grid, resource, timeline, and Gantt views on native Temporal.',
     base,
     cleanUrls: true,
     lastUpdated: true,
@@ -31,6 +32,7 @@ export default defineConfig({
                 text: 'Guide',
                 items: [
                     { text: 'Getting started', link: '/guide/getting-started' },
+                    { text: 'React', link: '/guide/react' },
                     { text: 'Styling', link: '/guide/styling' },
                     { text: 'Interactions', link: '/guide/interactions' },
                     { text: 'Multiple calendars', link: '/guide/sources' },
@@ -58,17 +60,22 @@ export default defineConfig({
     buildEnd: ({ outDir }) => writeRegistry(outDir),
 
     vite: {
-        plugins: [tailwindcss()],
+        // Only the React demo's TSX, so it leaves the Vue SFCs to VitePress.
+        plugins: [tailwindcss(), react({ include: /\.tsx$/ })],
         resolve: {
             // Source, not dist: the docs track the library without a build step, and HMR reaches it.
             alias: {
                 '@calends/core': fromRoot('packages/core/src/index.ts'),
                 '@calends/dom': fromRoot('packages/dom/src/index.ts'),
                 '@calends/vue': fromRoot('packages/vue/src/index.ts'),
+                '@calends/react': fromRoot('packages/react/src/index.ts'),
                 '@recipes': fromRoot('recipes'),
+                '@recipes-react': fromRoot('recipes-react'),
+                // The React recipes' popover; in an app it's the one shadcn/ui installed.
+                '@/components/ui': fromRoot('recipes-react/ui'),
             },
-            // The library, recipes, and docs must share one Vue, or provide/inject breaks.
-            dedupe: ['vue', 'reka-ui'],
+            // The library, recipes, and docs must share one Vue and one React, or context breaks.
+            dedupe: ['vue', 'reka-ui', 'react', 'react-dom'],
         },
     },
 });

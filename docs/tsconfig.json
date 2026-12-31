@@ -1,13 +1,16 @@
 {
     "extends": "../tsconfig.base.json",
     "compilerOptions": {
-        "jsx": "preserve",
-        "jsxImportSource": "vue",
+        // Only the React demo is TSX; the Vue templates don't go through this setting.
+        "jsx": "react-jsx",
         "paths": {
             "@calends/core": ["../packages/core/src/index.ts"],
             "@calends/dom": ["../packages/dom/src/index.ts"],
             "@calends/vue": ["../packages/vue/src/index.ts"],
-            "@recipes/*": ["../recipes/*"]
+            "@calends/react": ["../packages/react/src/index.ts"],
+            "@recipes/*": ["../recipes/*"],
+            "@recipes-react/*": ["../recipes-react/*"],
+            "@/components/ui/*": ["../recipes-react/ui/*"]
         },
         "types": ["vite/client"]
     },

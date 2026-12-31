@@ -19,15 +19,26 @@ This is the **`TimelineCalendar` recipe**, showing 6 AM to 10 PM. Drag a job alo
 up or down to another technician, or stretch either edge. Overlapping jobs in a row stack into
 lanes, and the overnight retrofit runs off the end of the day.
 
-Add it with the [shadcn-vue CLI](/guide/theming#installing):
+Add it with the [shadcn-vue or shadcn/ui CLI](/guide/theming#installing):
 
-```sh
+::: code-group
+
+```sh [Vue]
 npx shadcn-vue@latest add https://benjivm.github.io/calends/r/timeline-calendar.json
 ```
 
-::: details The recipe's source
-<<< @/../recipes/calendar/TimelineCalendar.vue
+```sh [React]
+npx shadcn@latest add https://benjivm.github.io/calends/r/react/timeline-calendar.json
+```
+
 :::
+
+::::: details The recipe's source
+:::: code-group
+<<< @/../recipes/calendar/TimelineCalendar.vue [Vue]
+<<< @/../recipes-react/calendar/TimelineCalendar.tsx [React]
+::::
+:::::
 
 ## The axis
 

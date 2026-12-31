@@ -46,6 +46,26 @@ export default defineConfig({
                     setupFiles: ['packages/react/src/test-setup.ts'],
                 },
             },
+            {
+                plugins: [react()],
+                resolve: {
+                    alias: {
+                        ...fromSource,
+                        '@calends/react': fileURLToPath(
+                            new URL('packages/react/src/index.ts', import.meta.url),
+                        ),
+                        '@/components/ui': fileURLToPath(
+                            new URL('recipes-react/ui', import.meta.url),
+                        ),
+                    },
+                },
+                test: {
+                    name: 'recipes-react',
+                    include: ['recipes-react/**/*.test.tsx'],
+                    environment: 'happy-dom',
+                    setupFiles: ['packages/react/src/test-setup.ts'],
+                },
+            },
         ],
     },
 });

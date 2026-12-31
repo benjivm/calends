@@ -107,7 +107,7 @@ export default tseslint.config(
         },
     },
     {
-        files: ['packages/react/**/*.{ts,tsx}'],
+        files: ['packages/react/**/*.{ts,tsx}', 'recipes-react/**/*.{ts,tsx}'],
         extends: [
             react.configs['recommended-type-checked'],
             reactHooks.configs.flat['recommended-latest'],
@@ -131,6 +131,24 @@ export default tseslint.config(
                         {
                             regex: '^(?!@calends/|vue$|reka-ui$|\\.)',
                             message: 'Recipes import only @calends/*, vue, and reka-ui.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
+        // The popover is the app's own shadcn/ui one, Radix or Base UI, listed as a registry dependency.
+        files: ['recipes-react/calendar/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            regex: '^(?!@calends/|react$|@/components/ui/popover$|\\.)',
+                            message:
+                                "React recipes import only @calends/*, react, and the app's shadcn/ui popover.",
                         },
                     ],
                 },

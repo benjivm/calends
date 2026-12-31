@@ -19,15 +19,26 @@ This is the **`ResourceCalendar` recipe**. Drag a job along its row to change it
 down to give it to someone else. Riley has two jobs at once today, so that cell and row are marked
 as double-booked. Avery has two jobs today too, but at different times, so she's only busy.
 
-Add it with the [shadcn-vue CLI](/guide/theming#installing):
+Add it with the [shadcn-vue or shadcn/ui CLI](/guide/theming#installing):
 
-```sh
+::: code-group
+
+```sh [Vue]
 npx shadcn-vue@latest add https://benjivm.github.io/calends/r/resource-calendar.json
 ```
 
-::: details The recipe's source
-<<< @/../recipes/calendar/ResourceCalendar.vue
+```sh [React]
+npx shadcn@latest add https://benjivm.github.io/calends/r/react/resource-calendar.json
+```
+
 :::
+
+::::: details The recipe's source
+:::: code-group
+<<< @/../recipes/calendar/ResourceCalendar.vue [Vue]
+<<< @/../recipes-react/calendar/ResourceCalendar.tsx [React]
+::::
+:::::
 
 ## Resources and events
 

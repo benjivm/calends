@@ -3,7 +3,7 @@ layout: home
 
 hero:
     name: Calends
-    text: Headless Vue calendar
+    text: Headless calendar for Vue and React
     tagline: Month, week, day, resource, timeline, and Gantt.
     image:
         light: /calends-mark.svg
@@ -23,8 +23,8 @@ hero:
 features:
     - title: Unstyled
       details: No CSS included. Style it with Tailwind or plain CSS using data attributes and CSS variables.
-    - title: Vue components
-      details: Reka UI-style components with as-child, slots, and v-model:date.
+    - title: Vue and React
+      details: The same components for both, in the style of Reka UI and Radix, with as-child and slots or render props.
     - title: Resource, timeline, and Gantt
       details: Included with month, week, and day, along with drag, resize, and range select.
 ---

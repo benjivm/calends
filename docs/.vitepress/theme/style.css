@@ -7,6 +7,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @source '../../../recipes';
+@source '../../../recipes-react';
 @source '../../demos';
 
 /* VitePress toggles `.dark` on <html>, as shadcn-vue does. */
@@ -97,23 +98,27 @@
 
 /* Tailwind's preflight, scoped to demos (and to popovers, which portal out of them). */
 @layer base {
-  :where(.calendar-demo, [data-reka-popper-content-wrapper]) *,
-  :where(.calendar-demo, [data-reka-popper-content-wrapper]) ::before,
-  :where(.calendar-demo, [data-reka-popper-content-wrapper]) ::after {
+  :where(.calendar-demo, [data-reka-popper-content-wrapper], [data-slot='popover-content']) *,
+  :where(.calendar-demo, [data-reka-popper-content-wrapper], [data-slot='popover-content'])
+    ::before,
+  :where(.calendar-demo, [data-reka-popper-content-wrapper], [data-slot='popover-content'])
+    ::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
     border: 0 solid var(--color-border);
   }
 
-  :where(.calendar-demo, [data-reka-popper-content-wrapper]) :where(button) {
+  :where(.calendar-demo, [data-reka-popper-content-wrapper], [data-slot='popover-content'])
+    :where(button) {
     font: inherit;
     color: inherit;
     background: transparent;
     cursor: pointer;
   }
 
-  :where(.calendar-demo, [data-reka-popper-content-wrapper]) :where(ul) {
+  :where(.calendar-demo, [data-reka-popper-content-wrapper], [data-slot='popover-content'])
+    :where(ul) {
     list-style: none;
   }
 

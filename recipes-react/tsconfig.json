@@ -1,0 +1,14 @@
+{
+    "extends": "../tsconfig.base.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "jsx": "react-jsx",
+        "paths": {
+            "@calends/core": ["../packages/core/src/index.ts"],
+            "@calends/dom": ["../packages/dom/src/index.ts"],
+            "@calends/react": ["../packages/react/src/index.ts"],
+            "@/components/ui/*": ["./ui/*"]
+        }
+    },
+    "include": ["calendar", "ui", "*.test.tsx"]
+}

@@ -4,7 +4,9 @@ Every view can move, resize, and select by pointer, touch, and keyboard. All of 
 turn it on, and none of it changes your data: the calendar reports what the person did, and your
 app decides whether to apply it.
 
-```html
+::: code-group
+
+```html [Vue]
 <CalendarRoot
     :events="events"
     editable
@@ -16,6 +18,21 @@ app decides whether to apply it.
     @range-select="createEvent"
 ></CalendarRoot>
 ```
+
+```tsx [React]
+<CalendarRoot
+    events={events}
+    editable
+    selectable
+    snapMinutes={15}
+    canEdit={(event) => !event.locked}
+    onEventDrop={moveEvent}
+    onEventResize={moveEvent}
+    onRangeSelect={createEvent}
+/>
+```
+
+:::
 
 | Prop           | Default    | What it does                                                                           |
 | -------------- | ---------- | -------------------------------------------------------------------------------------- |
@@ -29,7 +46,7 @@ Events that can be edited get `data-editable`, and the one being moved gets `dat
 
 ## Committing a change
 
-`event-drop` and `event-resize` both carry an `EventDropDetail`:
+`event-drop` and `event-resize` (`onEventDrop` and `onEventResize` in React) both carry an `EventDropDetail`:
 
 | Field                | Type                                 | Notes                                                                                |
 | -------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
@@ -85,7 +102,7 @@ event that belongs to several resources keeps the others: swap `previousResource
 
 ## Selecting a range
 
-`range-select` fires when a selection drag ends, with a `RangeSelectDetail`:
+`range-select` (`onRangeSelect`) fires when a selection drag ends, with a `RangeSelectDetail`:
 
 | Field        | Type                                 | Notes                                                                              |
 | ------------ | ------------------------------------ | ---------------------------------------------------------------------------------- |

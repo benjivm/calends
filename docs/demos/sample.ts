@@ -141,12 +141,12 @@ export const projectLinks: GanttLinkInput[] = [
 ];
 
 /** Back to the wall-clock strings the samples are written in. */
-const asInput = (value: Temporal.PlainDate | Temporal.ZonedDateTime) =>
+export const asInput = (value: Temporal.PlainDate | Temporal.ZonedDateTime) =>
     value instanceof Temporal.PlainDate
         ? value.toString()
         : value.toPlainDateTime().toString({ smallestUnit: 'minute' });
 
-const describe = (value: Temporal.PlainDate | Temporal.ZonedDateTime) =>
+export const describe = (value: Temporal.PlainDate | Temporal.ZonedDateTime) =>
     value instanceof Temporal.PlainDate
         ? value.toLocaleString(undefined, { month: 'short', day: 'numeric' })
         : value.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });

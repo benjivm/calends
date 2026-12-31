@@ -1,17 +1,28 @@
 # Getting started
 
-Calends is two packages:
+Calends is a core and a binding for each framework:
 
 - **`@calends/core`** is plain TypeScript: layouts, navigation, and the date math behind drag and
   resize. It imports no framework.
-- **`@calends/vue`** is the headless Vue primitives built on it.
+- **`@calends/vue`** and **`@calends/react`** are the headless primitives built on it, with the
+  same components, data attributes, and CSS variables. They share `@calends/dom`, the pointer and
+  keyboard handling, which installs with them.
 
-```sh
+::: code-group
+
+```sh [Vue]
 npm install @calends/vue @calends/core
 ```
 
-`vue` 3.5+ is the only peer dependency. Every primitive takes `as` and `as-child`, which work as
-they do in Reka UI.
+```sh [React]
+npm install @calends/react @calends/core
+```
+
+:::
+
+The only peer dependency is `vue` 3.5+, or `react` and `react-dom` 19. Every primitive takes `as`
+and `as-child` (`asChild` in React), which work as they do in Reka UI and Radix. The examples on
+this site are Vue where there's no tab; [React](/guide/react) lists how each one translates.
 
 ## Requirements
 
@@ -35,7 +46,9 @@ if (typeof Temporal === 'undefined') {
 `CalendarRoot` holds the state and provides it to every primitive inside it. The primitives render
 the structure and ARIA roles and expose state as data attributes. You supply the markup's styling.
 
-```vue
+::: code-group
+
+```vue [Vue]
 <script setup lang="ts">
 import { ref } from 'vue';
 import {
@@ -110,6 +123,100 @@ const events = [
     </CalendarRoot>
 </template>
 ```
+
+```tsx [React]
+import { useState } from 'react';
+import {
+    CalendarHeading,
+    CalendarNav,
+    CalendarRoot,
+    EventBar,
+    MonthDay,
+    MonthGrid,
+    MonthWeek,
+    MonthWeekday,
+} from '@calends/react';
+
+interface Meeting {
+    id: number;
+    title: string;
+    start: string;
+    end: string;
+}
+
+const events: Meeting[] = [
+    { id: 1, title: 'Offsite', start: '2026-10-12', end: '2026-10-14' },
+    { id: 2, title: 'Standup', start: '2026-10-15T09:00:00', end: '2026-10-15T09:15:00' },
+];
+
+export function Calendar() {
+    const [date, setDate] = useState(() => Temporal.Now.plainDateISO());
+
+    return (
+        <CalendarRoot
+            date={date}
+            onDateChange={setDate}
+            events={events}
+            maxLanes={4}
+        >
+            <header className="flex items-center gap-2">
+                <CalendarNav action="prev">Previous</CalendarNav>
+                <CalendarHeading />
+                <CalendarNav action="today">Today</CalendarNav>
+                <CalendarNav action="next">Next</CalendarNav>
+            </header>
+
+            <MonthGrid>
+                {({ weekdays, weeks }) => (
+                    <>
+                        <div
+                            role="row"
+                            className="grid grid-cols-7"
+                        >
+                            {weekdays.map((weekday) => (
+                                <MonthWeekday
+                                    key={weekday.dayOfWeek}
+                                    date={weekday}
+                                />
+                            ))}
+                        </div>
+
+                        {weeks.map((week) => (
+                            <MonthWeek
+                                key={week.start.toString()}
+                                week={week}
+                                className="grid grid-cols-7"
+                            >
+                                {week.days.map((day) => (
+                                    <MonthDay
+                                        key={day.date.toString()}
+                                        day={day}
+                                        className="relative min-h-28 data-outside:opacity-50 data-today:font-bold"
+                                    >
+                                        {day.date.day}
+
+                                        {day.segments.map((segment) => (
+                                            <EventBar
+                                                key={segment.event.id}
+                                                segment={segment}
+                                                className="absolute top-[calc(1.75rem+var(--event-lane)*1.5rem)] h-5 w-[calc(var(--event-span)*100%)] data-highlighted:bg-blue-200"
+                                            >
+                                                {(segment.event.source as Meeting).title}
+                                            </EventBar>
+                                        ))}
+                                    </MonthDay>
+                                ))}
+                            </MonthWeek>
+                        ))}
+                    </>
+                )}
+            </MonthGrid>
+        </CalendarRoot>
+    );
+}
+```
+
+:::
 
 That's a working month view. For a finished one, start from a [recipe](/guide/theming): a styled,
 copy-in component built on these primitives, like the one on the [month view](/views/month) page.
