@@ -3,7 +3,8 @@
 The framework-free core of [Calends](https://github.com/benjivm/calends), a headless calendar. It is
 plain functions over native `Temporal` values: month, time grid, resource, timeline, and Gantt
 layouts, period navigation, and the date math behind drag and resize. It imports no framework and
-touches no DOM. For Vue components on top of it, use [`@calends/vue`](https://www.npmjs.com/package/@calends/vue).
+touches no DOM. For components on top of it, use [`@calends/vue`](https://www.npmjs.com/package/@calends/vue)
+or [`@calends/react`](https://www.npmjs.com/package/@calends/react).
 
 ```sh
 npm install @calends/core

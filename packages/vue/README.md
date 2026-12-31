@@ -3,7 +3,8 @@
 Headless Vue calendar primitives from [Calends](https://github.com/benjivm/calends): month, week and
 day time grid, resource, timeline, and Gantt views, with drag, resize, and range select. They ship no
 CSS. State is exposed as data attributes and layout as CSS custom properties, so you style them with
-Tailwind (`data-today:…`) or plain attribute selectors.
+Tailwind (`data-today:…`) or plain attribute selectors. For React, see
+[`@calends/react`](https://www.npmjs.com/package/@calends/react).
 
 ```sh
 npm install @calends/vue @calends/core

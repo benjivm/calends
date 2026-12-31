@@ -7,7 +7,8 @@ implementation. It reads the data attributes the primitives render (`data-drop`,
 `data-event-id`, `data-resource-id`, …).
 
 You don't need to install it yourself: [`@calends/vue`](https://www.npmjs.com/package/@calends/vue)
-depends on it and re-exports its types. Use it directly to write a binding for another framework.
+and [`@calends/react`](https://www.npmjs.com/package/@calends/react) depend on it and re-export its
+types. Use it directly to write a binding for another framework.
 
 ## The interaction controller
 
