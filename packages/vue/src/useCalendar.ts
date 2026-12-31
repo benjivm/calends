@@ -22,8 +22,10 @@ import {
     normalizeEvents,
     periodRange,
     periodTitle,
+    resolveLabels,
     visibleMonthRange,
     type CalendarEventInput,
+    type CalendarLabels,
     type CalendarResource,
     type CalendarView,
     type GanttLinkInput,
@@ -45,6 +47,8 @@ export interface UseCalendarOptions<T extends CalendarEventInput> {
     weekStartsOn?: MaybeRefOrGetter<WeekDay>;
     timeZone?: MaybeRefOrGetter<string | undefined>;
     locale?: MaybeRefOrGetter<string | undefined>;
+    /** Replaces some of the accessible names and announcements; the rest keep `defaultLabels`. */
+    labels?: MaybeRefOrGetter<Partial<CalendarLabels> | undefined>;
     fixedWeeks?: MaybeRefOrGetter<boolean>;
     maxLanes?: MaybeRefOrGetter<number | undefined>;
     today?: MaybeRefOrGetter<Temporal.PlainDate | undefined>;
@@ -87,6 +91,7 @@ export function useCalendar<T extends CalendarEventInput>(options: UseCalendarOp
     const weekStartsOn = computed(() => toValue(options.weekStartsOn) ?? 7);
     const timeZone = computed(() => toValue(options.timeZone) ?? localTimeZone());
     const locale = computed(() => toValue(options.locale));
+    const labels = computed(() => resolveLabels(toValue(options.labels)));
     const clock = ref(Temporal.Now.zonedDateTimeISO(timeZone.value)) as Ref<Temporal.ZonedDateTime>;
     const now = computed(() => toValue(options.now) ?? clock.value);
 
@@ -131,6 +136,7 @@ export function useCalendar<T extends CalendarEventInput>(options: UseCalendarOp
         getResourceIds: options.getResourceIds,
         timeZone,
         locale,
+        labels,
         rangeStart: computed(() => range.value.start),
         rangeEnd: computed(() => range.value.end),
         slotMinMinutes: options.slotMinMinutes,
@@ -257,6 +263,7 @@ export function useCalendar<T extends CalendarEventInput>(options: UseCalendarOp
         weekStartsOn,
         timeZone,
         locale,
+        labels,
         now,
         today,
         focusedDate,

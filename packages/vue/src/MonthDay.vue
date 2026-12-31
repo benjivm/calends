@@ -22,12 +22,13 @@ const isSelected = computed(() => {
 
 const isFocused = computed(() => props.day.date.equals(calendar.focusedDate.value));
 
-const label = computed(() => {
-    const date = props.day.date.toLocaleString(calendar.locale.value, { dateStyle: 'full' });
-    const count = props.day.eventCount;
-
-    return count ? `${date}, ${count} ${count === 1 ? 'event' : 'events'}` : date;
-});
+const label = computed(() =>
+    calendar.labels.value.day({
+        date: props.day.date,
+        eventCount: props.day.eventCount,
+        locale: calendar.locale.value,
+    }),
+);
 </script>
 
 <template>

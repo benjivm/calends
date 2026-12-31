@@ -4,6 +4,7 @@ import {
     assertTemporal,
     localTimeZone,
     type CalendarEventInput,
+    type CalendarLabels,
     type CalendarResource,
     type CalendarView,
     type GanttLinkInput,
@@ -22,6 +23,8 @@ const props = withDefaults(
             weekStartsOn?: WeekDay;
             timeZone?: string;
             locale?: string;
+            /** Replaces some of the accessible names and announcements; the rest keep `defaultLabels`. */
+            labels?: Partial<CalendarLabels>;
             fixedWeeks?: boolean;
             maxLanes?: number;
             today?: Temporal.PlainDate;
@@ -88,6 +91,7 @@ const calendar = useCalendar<T>({
     weekStartsOn: () => props.weekStartsOn,
     timeZone: () => props.timeZone,
     locale: () => props.locale,
+    labels: () => props.labels,
     fixedWeeks: () => props.fixedWeeks,
     maxLanes: () => props.maxLanes,
     today: () => props.today,

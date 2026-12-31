@@ -81,6 +81,21 @@ describe('keyboard moves', () => {
         expect(announcement(wrapper)).toBe('Dropped. Thu, Oct 22 to Thu, Oct 22.');
     });
 
+    it('announces with the labels given, keeping the defaults for the rest', async () => {
+        const wrapper = mountMonth({
+            events: allDay,
+            editable: true,
+            labels: { dropped: ({ range }: { range: string }) => `Abgelegt: ${range}` },
+        });
+
+        await pickUp(wrapper, 1);
+        expect(announcement(wrapper)).toMatch(/^Picked up\./);
+
+        await pressOnWindow('ArrowRight');
+        await pressOnWindow(' ');
+        expect(announcement(wrapper)).toBe('Abgelegt: Thu, Oct 15 to Thu, Oct 15');
+    });
+
     it('never changes the events prop: the preview goes away once the app has the intent', async () => {
         const wrapper = mountMonth({ events: allDay, editable: true });
 

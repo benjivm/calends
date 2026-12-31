@@ -173,6 +173,7 @@ ends, and give each instance its own `id`.
 | `week-starts-on`   | `1`–`7` (ISO: 1 is Monday, 7 is Sunday) | `7`                |                                                                                                                   |
 | `time-zone`        | IANA zone string                        | the runtime's zone | Where timed events are placed.                                                                                    |
 | `locale`           | BCP 47 string                           | the runtime's      | For titles, weekday names, and labels.                                                                            |
+| `labels`           | `Partial<CalendarLabels>`               | English            | Accessible names and keyboard announcements. See [Labels](#labels).                                               |
 | `today`            | `Temporal.PlainDate`                    | from `now`         | Override for `data-today`, past events, and the today button. The now line stays on `now`'s date.                 |
 | `now`              | `Temporal.ZonedDateTime`                | the clock          | Override for the current time, for the now line and past timed events. See [Server rendering](#server-rendering). |
 | `fixed-weeks`      | `boolean`                               | `false`            | Always draw six weeks in the month grid.                                                                          |
@@ -207,6 +208,48 @@ Its default slot gets:
 | `view`          | `CalendarView`       | The bound view.                                                                                                 |
 | `set-view`      | `(view) => void`     | Switch views, keeping the date.                                                                                 |
 | `go-to-day`     | `(date) => void`     | Open a date in the day view, as when clicking a day in a month or week.                                         |
+
+## Labels
+
+`locale` formats dates, but the words around them (the day cells' accessible names, "+3 more", and
+what a screen reader hears while an event moves) are English by default. Pass `labels` to replace
+any of them; the ones you leave out keep `defaultLabels` from `@calends/core`. Each is a function,
+so a translation decides its own plurals and word order:
+
+```ts
+import type { CalendarLabels } from '@calends/core';
+
+const plural = new Intl.PluralRules('de-DE');
+
+const labels: Partial<CalendarLabels> = {
+    day: ({ date, eventCount, locale }) => {
+        const day = date.toLocaleString(locale, { dateStyle: 'full' });
+
+        if (!eventCount) return day;
+
+        return `${day}, ${eventCount} ${plural.select(eventCount) === 'one' ? 'Termin' : 'Termine'}`;
+    },
+    moreCount: ({ hiddenCount }) => `+${hiddenCount} weitere`,
+    unassigned: () => 'Nicht zugewiesen',
+};
+```
+
+```html
+<CalendarRoot
+    locale="de-DE"
+    :labels="labels"
+/>
+```
+
+| Label                                                                 | Where it's used                                 | Default                                                                            |
+| --------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `day({ date, eventCount, locale })`                                   | `MonthDay`, `TimeColumn`                        | "Wednesday, October 14, 2026, 2 events"                                            |
+| `showMore({ date, eventCount, locale })`                              | `MonthDayMore`'s `aria-label`                   | "Show all 5 events on October 14"                                                  |
+| `moreCount({ hiddenCount })`                                          | `MonthDayMore`'s text, unless you fill its slot | "+3 more"                                                                          |
+| `resourceDay({ eventCount })`                                         | `ResourceCell`, after the resource and date     | "2 events", or "free"                                                              |
+| `unassigned()`                                                        | `TimelineRow`'s unassigned row                  | "Unassigned"                                                                       |
+| `range({ start, end, locale })`                                       | the move announcements below                    | "Wed, Oct 14, 9:00 AM to Wed, Oct 14, 10:00 AM"                                    |
+| `pickedUp()`, `moved({ range })`, `dropped({ range })`, `cancelled()` | the live region during a keyboard move          | "Picked up. Arrow keys move it, …", the range, "Dropped. …", and "Move cancelled." |
 
 ## Server rendering
 

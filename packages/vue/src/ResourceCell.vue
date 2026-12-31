@@ -31,8 +31,7 @@ const isFocused = computed(
 
 const label = computed(() => {
     const date = props.cell.date.toLocaleString(calendar.locale.value, { dateStyle: 'full' });
-    const count = props.cell.eventCount;
-    const events = count ? `${count} ${count === 1 ? 'event' : 'events'}` : 'free';
+    const events = calendar.labels.value.resourceDay({ eventCount: props.cell.eventCount });
 
     return [props.resourceLabel, date, events].filter(Boolean).join(', ');
 });

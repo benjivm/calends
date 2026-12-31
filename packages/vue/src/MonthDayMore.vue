@@ -9,13 +9,15 @@ const props = withDefaults(defineProps<PrimitiveProps & { day: MonthDay }>(), {
     as: 'button',
 });
 
-const { locale } = injectCalendarContext('MonthDayMore');
+const { labels, locale } = injectCalendarContext('MonthDayMore');
 
-const label = computed(() => {
-    const date = props.day.date.toLocaleString(locale.value, { month: 'long', day: 'numeric' });
-
-    return `Show all ${props.day.eventCount} events on ${date}`;
-});
+const label = computed(() =>
+    labels.value.showMore({
+        date: props.day.date,
+        eventCount: props.day.eventCount,
+        locale: locale.value,
+    }),
+);
 </script>
 
 <template>
@@ -30,7 +32,7 @@ const label = computed(() => {
         <slot
             :hidden-count="day.hiddenCount"
             :event-count="day.eventCount"
-            >+{{ day.hiddenCount }} more</slot
+            >{{ labels.moreCount({ hiddenCount: day.hiddenCount }) }}</slot
         >
     </Primitive>
 </template>

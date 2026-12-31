@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<PrimitiveProps & { row: TimelineRow }>(),
     as: 'div',
 });
 
-const { resources } = injectCalendarContext('TimelineRow');
+const { labels, resources } = injectCalendarContext('TimelineRow');
 
 /** Without `resources`, the single row holds every event rather than the leftovers. */
 const isUnassigned = computed(() => !!resources.value && !props.row.resource);
@@ -19,7 +19,7 @@ const isUnassigned = computed(() => !!resources.value && !props.row.resource);
         :as="as"
         :as-child="asChild"
         role="group"
-        :aria-label="isUnassigned ? 'Unassigned' : undefined"
+        :aria-label="isUnassigned ? labels.unassigned() : undefined"
         :style="{ '--row-lanes': Math.max(row.laneCount, 1) }"
         :data-unassigned="isUnassigned ? '' : undefined"
         :data-idle="row.items.length ? undefined : ''"

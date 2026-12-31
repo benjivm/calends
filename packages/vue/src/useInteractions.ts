@@ -18,6 +18,7 @@ import {
     withTimes,
     type CalendarEvent,
     type CalendarEventInput,
+    type CalendarLabels,
     type CalendarResource,
     type EventDelta,
     type EventTimes,
@@ -74,6 +75,7 @@ export interface InteractionOptions<T extends CalendarEventInput> {
     getResourceIds?: (event: T) => readonly ResourceId[] | null | undefined;
     timeZone: ComputedRef<string>;
     locale: ComputedRef<string | undefined>;
+    labels: ComputedRef<CalendarLabels>;
     rangeStart: ComputedRef<Temporal.PlainDate>;
     rangeEnd: ComputedRef<Temporal.PlainDate>;
     slotMinMinutes: MaybeRefOrGetter<number | undefined>;
@@ -674,23 +676,8 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
         };
     });
 
-    function describe(times: EventTimes): string {
-        const format = (value: Temporal.PlainDate | Temporal.ZonedDateTime) =>
-            value instanceof Temporal.PlainDate
-                ? value.toLocaleString(options.locale.value, {
-                      weekday: 'short',
-                      month: 'short',
-                      day: 'numeric',
-                  })
-                : value.toLocaleString(options.locale.value, {
-                      weekday: 'short',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: '2-digit',
-                  });
-
-        return `${format(times.start)} to ${format(times.end)}`;
+    function describe({ start, end }: EventTimes): string {
+        return options.labels.value.range({ start, end, locale: options.locale.value });
     }
 
     function startDayOf(times: EventTimes): Temporal.PlainDate {
@@ -769,7 +756,7 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
     function cancelKeyboardDrag() {
         drag.value = null;
         endKeyboardDrag();
-        announcement.value = 'Move cancelled.';
+        announcement.value = options.labels.value.cancelled();
     }
 
     /** Outside the calendar, except `body`, where focus briefly lands while the event re-renders. */
@@ -817,7 +804,7 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
             drag.value = null;
             endKeyboardDrag();
             commit({ ...state, kind: isPureStretch(state) ? 'resize-end' : 'move' });
-            announcement.value = `Dropped. ${describe(state.preview)}.`;
+            announcement.value = options.labels.value.dropped({ range: describe(state.preview) });
             void refocus(event);
 
             return;
@@ -871,7 +858,7 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
 
         next = keyboardPreview(next);
         drag.value = next;
-        announcement.value = describe(next.preview);
+        announcement.value = options.labels.value.moved({ range: describe(next.preview) });
 
         const startDay = startDayOf(next.preview);
 
@@ -914,8 +901,7 @@ export function useInteractions<T extends CalendarEventInput>(options: Interacti
             endDelta: { days: 0, minutes: 0 },
             axes,
         };
-        announcement.value =
-            'Picked up. Arrow keys move it, Shift with arrows changes its end, Space drops it, Escape cancels.';
+        announcement.value = options.labels.value.pickedUp();
 
         const cancelOnOutsidePress = (pointerEvent: PointerEvent) => {
             if (isOutside(pointerEvent.target)) cancelKeyboardDrag();

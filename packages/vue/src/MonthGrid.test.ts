@@ -172,6 +172,23 @@ describe('MonthDayMore', () => {
         expect(wrapper.findAll('[data-event-id]')).toHaveLength(1);
     });
 
+    it('takes labels from the root, keeping the defaults for the rest', () => {
+        const wrapper = mountMonth({
+            events: busyDay,
+            maxLanes: 2,
+            labels: {
+                moreCount: ({ hiddenCount }: { hiddenCount: number }) => `${hiddenCount} weitere`,
+            },
+        });
+        const more = wrapper.get('[role="gridcell"] button[aria-label^="Show all"]');
+
+        expect(more.text()).toBe('2 weitere');
+        expect(more.attributes('aria-label')).toBe('Show all 3 events on October 14');
+        expect(cell(wrapper, '2026-10-14').getAttribute('aria-label')).toBe(
+            'Wednesday, October 14, 2026, 3 events',
+        );
+    });
+
     it('renders nothing when every event fits', () => {
         const wrapper = mountMonth({ events: busyDay });
 
