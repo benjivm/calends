@@ -1,6 +1,6 @@
 # Styling
 
-The primitives ship no CSS. They render the structure, roles, and ARIA attributes, and describe
+The primitives ship no CSS, in Vue or React. They render the structure, roles, and ARIA attributes, and describe
 everything else in two ways:
 
 - **State** as data attributes, present (`data-today=""`) or absent. With Tailwind, style them with
@@ -12,20 +12,34 @@ everything else in two ways:
 The only inline styles are those custom properties, and the visually hidden live region on
 `CalendarRoot`.
 
+Both bindings render the same attributes and variables, so everything on this page applies to either.
+
 ## Patterns
 
 **Events sit inside their cell.** A month bar renders inside the gridcell of the day it starts, and
 spans across with `--event-span`, so the ARIA grid stays intact and screen readers find events in
 their day. Position bars absolutely in a `relative` cell:
 
-```html
+::: code-group
+
+```vue [Vue]
 <EventBar
+    :segment="segment"
     class="absolute top-[calc(2rem+var(--event-lane)*1.625rem)] h-6 w-[calc(var(--event-span)*100%)]"
 />
 ```
 
+```tsx [React]
+<EventBar
+    segment={segment}
+    className="absolute top-[calc(2rem+var(--event-lane)*1.625rem)] h-6 w-[calc(var(--event-span)*100%)]"
+/>
+```
+
+:::
+
 **Style content from the event's state.** State attributes sit on the event primitive itself. Content
-in its slot reads them with Tailwind's `in-*` variant, like `in-data-highlighted:bg-primary/20`, or
+inside it (its slot in Vue, its children in React) reads them with Tailwind's `in-*` variant, like `in-data-highlighted:bg-primary/20`, or
 with `[data-highlighted] .title` in plain CSS. Cells work the same way with `group` and
 `group-data-today:`.
 
@@ -49,7 +63,7 @@ link or image, which only CSS can stop, so give editable events `select-none` an
 | `data-event-id`         | Always: the event's `id`.                                                             | all                          |
 | `data-past`             | It ended before now (timed) or before today (all-day).                                | all                          |
 | `data-highlighted`      | The pointer or focus is on any piece of the same event.                               | all                          |
-| `data-editable`         | The calendar is `editable` and `can-edit` allows this event.                          | all                          |
+| `data-editable`         | The calendar is `editable` and `can-edit` (`canEdit`) allows it.                      | all                          |
 | `data-dragging`         | It's being moved or resized, by pointer or keyboard. On touch, from the long press.   | all                          |
 | `data-all-day`          | It's an all-day event.                                                                | `EventBar`, `TimelineEvent`  |
 | `data-continues-before` | This piece isn't the start: it began in an earlier week, or before the visible range. | `EventBar`, `GanttBar`       |
@@ -69,7 +83,7 @@ link or image, which only CSS can stop, so give editable events `select-none` an
 | `data-outside`  | It belongs to the previous or next month.                                                                                                                                         | `MonthDay`                                                    |
 | `data-focused`  | It's the grid's focus position (the one cell with `tabindex=0`).                                                                                                                  | `MonthDay`, `ResourceCell`, `TimeColumn`                      |
 | `data-selected` | It's inside the range being selected.                                                                                                                                             | `MonthDay`, `ResourceCell`                                    |
-| `data-overflow` | Some of its events are hidden behind "+N more"; on a week, it needs more lanes than `max-lanes`.                                                                                  | `MonthDay`, `MonthWeek`                                       |
+| `data-overflow` | Some of its events are hidden behind "+N more"; on a week, it needs more lanes than `max-lanes` (`maxLanes`).                                                                     | `MonthDay`, `MonthWeek`                                       |
 | `data-busy`     | It has at least one event.                                                                                                                                                        | `ResourceCell`                                                |
 | `data-overlap`  | Two of its events are booked at the same time, like a double-booked technician. Timed events count only when their times overlap; an all-day event overlaps anything on its days. | `ResourceCell`, and `ResourceRow` when any day does           |
 
@@ -104,7 +118,7 @@ drag and drop finds its targets. They're stable, but they're plumbing, not styli
 ### Time grid
 
 The `-offset` and `-length` properties are percentages of the visible window, ready for `top` and
-`height`. The minute properties count from the top of the window (`slot-min-minutes`), for anything
+`height`. The minute properties count from the top of the window (`slot-min-minutes` in Vue, `slotMinMinutes` in React), for anything
 the percentages don't cover.
 
 | Property             | Meaning                                      | On              |
