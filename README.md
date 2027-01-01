@@ -27,10 +27,6 @@ pnpm format      # prettier (format:check to verify)
 pnpm docs:dev    # the docs site, with live demos from recipes/
 ```
 
-Releases use changesets. Add one with `pnpm changeset` alongside the change. On `main`, the Release
-workflow keeps a "Version Packages" pull request up to date, and merging it publishes to npm from CI
-with provenance.
-
 ## License
 
 MIT
