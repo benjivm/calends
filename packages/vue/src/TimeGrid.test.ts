@@ -1,7 +1,16 @@
 import { nextTick } from 'vue';
 import { enableAutoUnmount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
-import { date, eventElement, mountWeek, type CalendarWrapper } from './test-harness.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+    date,
+    eventElement,
+    installPointerStub,
+    layOutMinutes,
+    mountWeek,
+    pointer,
+    pointerOver,
+    type CalendarWrapper,
+} from './test-harness.js';
 
 const column = (wrapper: CalendarWrapper, value: string) =>
     wrapper.get<HTMLElement>(`[data-drop="time"][data-date="${value}"]`).element;
@@ -168,5 +177,44 @@ describe('NowIndicator', () => {
         const wrapper = mountWeek({ now: now('2026-10-14T12:00'), date: date('2026-10-21') });
 
         expect(lines(wrapper)).toHaveLength(0);
+    });
+});
+
+describe('TimeSelection', () => {
+    beforeEach(installPointerStub);
+
+    const selections = (wrapper: CalendarWrapper) =>
+        wrapper.findAll<HTMLElement>('[data-testid="selection"]').map((found) => found.element);
+
+    it('renders only in the selected day, in minutes from the window top and as a share of it', async () => {
+        const wrapper = mountWeek({
+            selectable: true,
+            slotMinMinutes: 8 * 60,
+            slotMaxMinutes: 18 * 60,
+        });
+        const wednesday = column(wrapper, '2026-10-14');
+
+        expect(selections(wrapper)).toHaveLength(0);
+
+        // The column spans the 600-minute window over 1440px, so 1440px is 18:00.
+        layOutMinutes(wednesday);
+        pointerOver(wednesday);
+        wednesday.dispatchEvent(pointer('pointerdown', { clientY: 240 }));
+        window.dispatchEvent(pointer('pointermove', { clientY: 480 }));
+        await nextTick();
+
+        const [selection] = selections(wrapper);
+
+        expect(selections(wrapper)).toHaveLength(1);
+        expect(selection.parentElement).toBe(wednesday);
+        expect(selection.getAttribute('aria-hidden')).toBe('true');
+        expect(selection.style.getPropertyValue('--selection-start')).toBe('90');
+        expect(selection.style.getPropertyValue('--selection-end')).toBe('210');
+        expect(selection.style.getPropertyValue('--selection-offset')).toBe('15%');
+        expect(selection.style.getPropertyValue('--selection-length')).toBe('20%');
+
+        window.dispatchEvent(pointer('pointerup'));
+        await nextTick();
+        expect(selections(wrapper)).toHaveLength(0);
     });
 });

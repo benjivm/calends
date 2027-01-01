@@ -47,6 +47,22 @@ export default defineConfig({
                 },
             },
             {
+                plugins: [vue()],
+                resolve: {
+                    alias: {
+                        ...fromSource,
+                        '@calends/vue': fileURLToPath(
+                            new URL('packages/vue/src/index.ts', import.meta.url),
+                        ),
+                    },
+                },
+                test: {
+                    name: 'recipes',
+                    include: ['recipes/**/*.test.ts'],
+                    environment: 'happy-dom',
+                },
+            },
+            {
                 plugins: [react()],
                 resolve: {
                     alias: {

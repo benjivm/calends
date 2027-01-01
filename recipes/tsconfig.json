@@ -8,5 +8,5 @@
             "@calends/vue": ["../packages/vue/src/index.ts"]
         }
     },
-    "include": ["calendar/**/*.vue"]
+    "include": ["calendar/**/*.vue", "*.test.ts"]
 }

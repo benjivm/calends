@@ -36,6 +36,7 @@ import TimelineNow from './TimelineNow.vue';
 import TimelineRow from './TimelineRow.vue';
 import TimelineSelection from './TimelineSelection.vue';
 import TimelineTrack from './TimelineTrack.vue';
+import TimeSelection from './TimeSelection.vue';
 
 export interface TestEvent extends CalendarEventInput {
     title: string;
@@ -135,6 +136,7 @@ export function mountWeek(props: RootProps = {}) {
                                     ),
                                 ),
                                 h(NowIndicator, { day }),
+                                h(TimeSelection, { day, 'data-testid': 'selection' }),
                             ],
                         },
                     ),

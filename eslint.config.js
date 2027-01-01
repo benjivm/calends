@@ -122,7 +122,7 @@ export default tseslint.config(
         },
     },
     {
-        files: ['recipes/**'],
+        files: ['recipes/calendar/**'],
         rules: {
             'no-restricted-imports': [
                 'error',

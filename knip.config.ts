@@ -26,7 +26,7 @@ export default {
         },
         // Recipes are copied into apps through the registry, so every file is an entry.
         recipes: {
-            entry: ['calendar/*.vue'],
+            entry: ['calendar/*.vue', '*.test.ts'],
         },
         'recipes-react': {
             entry: ['calendar/*.tsx', '*.test.tsx'],
