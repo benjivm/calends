@@ -1,6 +1,6 @@
 {
     "name": "@calends/dom",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "description": "Framework-free DOM interactions for calends bindings: drag, resize, range select, keyboard moves, and focus.",
     "keywords": [
         "calendar",
