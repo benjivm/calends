@@ -1,5 +1,13 @@
 # @calends/vue
 
+## 0.6.1
+
+### Patch Changes
+
+- 2f71f8b: `CalendarRoot`'s visually hidden live region uses `clip-path: inset(50%)` instead of the deprecated `clip`, matching `@calends/react`.
+- @calends/core@0.6.1
+    - @calends/dom@0.6.1
+
 ## 0.6.0
 
 ### Minor Changes
